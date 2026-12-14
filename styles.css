@@ -1,0 +1,238 @@
+.mod_portafoliomauri .portafoliomauri_chapter_title {
+    font-family: Tahoma, Verdana, Arial, Helvetica, sans-serif;
+    text-align: left;
+    font-size: large;
+    font-weight: bold;
+
+    margin-left: 0;
+    margin-bottom: 20px;
+}
+
+.mod_portafoliomauri img.bigicon {
+    vertical-align: middle;
+    margin-right: 4px;
+    margin-left: 4px;
+    width: 24px;
+    height: 24px;
+    border: 0;
+}
+
+.mod_portafoliomauri .navtop {
+    text-align: right;
+    margin-bottom: 0.5em;
+}
+
+.mod_portafoliomauri .navbottom {
+    text-align: right;
+}
+
+/* == Fake toc block == */
+
+.mod_portafoliomauri .portafoliomauri_faq {
+    font-size: 0.7em;
+}
+
+/* toc style NONE */
+.mod_portafoliomauri .portafoliomauri_toc_none {
+    font-size: 0.8em;
+}
+.mod_portafoliomauri .portafoliomauri_toc_none ul {
+    margin-left: 5px;
+    padding-left: 0;
+}
+.mod_portafoliomauri .portafoliomauri_toc_none ul ul {
+    margin-left: 0;
+    padding-left: 0;
+}
+.mod_portafoliomauri .portafoliomauri_toc_none li {
+    margin-top: 5px;
+    list-style: none;
+}
+.mod_portafoliomauri .portafoliomauri_toc_none li li {
+    margin-top: 0;
+    list-style: none;
+}
+
+
+/* toc style NUMBERED */
+.mod_portafoliomauri .portafoliomauri_toc_numbered {
+    font-size: 0.8em;
+}
+.mod_portafoliomauri .portafoliomauri_toc_numbered ul {
+    margin-left: 5px;
+    padding-left: 0;
+}
+.mod_portafoliomauri .portafoliomauri_toc_numbered ul ul {
+    margin-left: 0;
+    padding-left: 0;
+}
+.mod_portafoliomauri .portafoliomauri_toc_numbered li {
+    margin-top: 5px;
+    list-style: none;
+}
+.mod_portafoliomauri .portafoliomauri_toc_numbered li li {
+    margin-top: 0;
+    list-style: none;
+}
+
+
+/*toc style BULLETS */
+.mod_portafoliomauri .portafoliomauri_toc_bullets {
+    font-size: 0.8em;
+}
+.mod_portafoliomauri .portafoliomauri_toc_bullets ul {
+    margin-left: 5px;
+    padding-left: 0;
+}
+.mod_portafoliomauri .portafoliomauri_toc_bullets ul ul {
+    margin-left: 20px;
+    padding-left: 0;
+}
+.mod_portafoliomauri .portafoliomauri_toc_bullets li {
+    margin-top: 5px;
+    list-style: none;
+}
+.mod_portafoliomauri .portafoliomauri_toc_bullets li li {
+    margin-top: 0;
+    list-style: circle;
+}
+
+
+/* toc style INDENTED*/
+.mod_portafoliomauri .portafoliomauri_toc_indented {
+    font-size: 0.8em;
+}
+.mod_portafoliomauri .portafoliomauri_toc_indented ul {
+    margin-left: 5px;
+    padding-left: 0;
+}
+.mod_portafoliomauri .portafoliomauri_toc_indented ul ul {
+    margin-left: 15px;
+    padding-left: 0;
+}
+.mod_portafoliomauri .portafoliomauri_toc_indented li {
+    margin-top: 5px;
+    list-style: none;
+}
+.mod_portafoliomauri .portafoliomauri_toc_indented li li {
+    margin-top: 0;
+    list-style: none;
+}
+
+/* Collapsible TOC toggle button (modern replacement for YUI2 TreeView) */
+#portafoliomauri-toc .portafoliomauri-toc-toggle {
+    text-decoration: none;
+    color: inherit;
+    font-size: 0.9em;
+    line-height: 1;
+    vertical-align: middle;
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+    padding: 0 4px 0 0;
+}
+
+.path-mod-portafoliomauri .portafoliomauri-contrib-header {
+    margin-bottom: 0.5rem;
+}
+
+.path-mod-portafoliomauri .portafoliomauri-contrib-text {
+    margin-bottom: 0.5rem;
+}
+
+.path-mod-portafoliomauri .portafoliomauri-contrib-comment {
+    margin-top: 0.5rem;
+}
+
+.path-mod-portafoliomauri .late {color: red;}
+
+.mod_portafoliomauri .block .content .userpicture {
+    width: 50px;
+    height: 50px;
+    margin: 4px;
+}
+
+body#page-mod-portafoliomauri-viewcontribute.mod_portafoliomauri #inst5 {
+    display:none;
+}
+
+body#page-mod-portafoliomauri-addcontribution.mod_portafoliomauri .generalbox {
+    border: 2px solid;
+    border-color: #37CAF8;
+}
+
+body#page-mod-portafoliomauri-editcontribution.mod_portafoliomauri .generalbox {
+    border: 2px solid;
+    border-color: #37CAF8;
+}
+
+.path-mod-portafoliomauri .generalbox ul li {
+    list-style: disc;
+}
+
+.path-mod-portafoliomauri #region-main .contribwarning {
+    border: 2px #d08080 solid;
+    padding: 5px;
+}
+.mod_portafoliomauri-extralinks {
+    float: right;
+    text-align: right;
+}
+
+p.portafoliomauri_outline {
+	font-weight: bold;
+	font-size: large;
+}
+
+.path-mod-portafoliomauri span.toggleoutline {
+	cursor: pointer;
+	font-size: x-small;
+	font-weight: normal;
+}
+
+.path-mod-portafoliomauri td.contribdate {
+	padding-left: 10px;
+}
+
+.path-mod-portafoliomauri span.timemodified {
+	cursor: pointer;
+	position: relative;
+	display: inline-block;
+	border-bottom: 1px dotted black; /* If you want dots under the hoverable text */
+}
+
+/* Tooltip text */
+.path-mod-portafoliomauri span.timemodified_details {
+	visibility: hidden;
+	width: 240px;
+	background-color: #fffbc9;
+	text-align: center;
+	padding: 5px 5px;
+	border-radius: 6px;
+	
+	/* Position the tooltip text - see examples below! */
+	position: absolute;
+	z-index: 1;
+	top: -5px;
+	left: 105%;
+}
+
+/* Show the tooltip text when you mouse over the tooltip container */
+.path-mod-portafoliomauri span.timemodified:hover span.timemodified_details {
+	visibility: visible;
+}
+
+.path-mod-portafoliomauri tr.notmine {
+	background-color: #EEF0F1;
+}
+
+.path-mod-portafoliomauri article.portafoliomauri-contribution.notmine {
+    background-color: #EEF0F1;
+    color: #555;
+    padding: 10px;
+    margin-bottom: 5px;
+}
+
+.path-mod-portafoliomauri .portafoliomauri_content .singlebutton {
+    display: inline-block;
+}
