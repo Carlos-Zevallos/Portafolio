@@ -1362,7 +1362,7 @@ class portafoliomauri_file_info extends file_info {
  * @param int $cmid
  * @return string
  */
-function portafoliomauri_render_institutional_account_banner(int $cmid): string {
+function portafoliomauri_render_institutional_account_banner(int $cmid, int $groupid = 0, bool $showbulkexport = false): string {
     global $CFG, $OUTPUT, $USER;
 
     $account = \mod_portafoliomauri\institutional_account::get_default_account((int)$USER->id);
@@ -1389,13 +1389,85 @@ function portafoliomauri_render_institutional_account_banner(int $cmid): string 
     }
 
     $buttons = html_writer::link($manageurl, get_string('manageinstitutionalaccount', 'mod_portafoliomauri'), array(
-        'class' => 'btn btn-secondary btn-sm mr-2 me-2',
+        'class' => 'btn btn-secondary btn-sm mr-2 me-2 mb-1',
     ));
     if (!empty($CFG->enableportfolios)) {
         $portfoliourl = new moodle_url('/user/portfolio.php');
         $buttons .= html_writer::link($portfoliourl, get_string('configuremoodleportfolios', 'mod_portafoliomauri'), array(
-            'class' => 'btn btn-outline-primary btn-sm',
+            'class' => 'btn btn-outline-primary btn-sm mr-2 me-2 mb-1',
         ));
+    }
+
+    if ($showbulkexport) {
+        $context = context_module::instance($cmid);
+        $bulkurl = new moodle_url('/mod/portafoliomauri/tool/export/zipportafoliomauri.php', array(
+            'id' => $cmid,
+            'bulk' => 1,
+            'groupid' => $groupid,
+            'sesskey' => sesskey(),
+        ));
+        $bulksection = html_writer::start_div('mt-3 pt-2 border-top d-flex flex-wrap align-items-center gap-2');
+        $bulksection .= html_writer::tag('strong', get_string('bulkexportheading', 'mod_portafoliomauri') . ': ', array('class' => 'mr-2 me-2'));
+
+        if (has_capability('portafoliomauritool/print:print', $context)) {
+            $bulksection .= html_writer::link(
+                $bulkurl,
+                get_string('bulkexportzip', 'mod_portafoliomauri'),
+                array('class' => 'btn btn-primary btn-sm mr-2 me-2 mb-1')
+            );
+        }
+
+        $portfoliobulkbtn = '';
+        if (!empty($CFG->enableportfolios)) {
+            require_once($CFG->libdir . '/portfoliolib.php');
+            $portfoliobulkbtn = portafoliomauri_get_portfolio_export_button(
+                $cmid,
+                0,
+                0,
+                0,
+                PORTFOLIO_ADD_FULL_FORM,
+                1,
+                $groupid
+            );
+        }
+
+        if ($portfoliobulkbtn !== '') {
+            $bulksection .= html_writer::span(
+                get_string('bulkexportdrive', 'mod_portafoliomauri') . ': ' . $portfoliobulkbtn,
+                'd-inline-flex flex-wrap align-items-center mr-2 me-2 mb-1'
+            );
+        } else {
+            if ($account && !empty($account->accountemail)) {
+                $driveurl = ($account->provider === 'onedrive')
+                    ? 'https://onedrive.live.com/'
+                    : 'https://drive.google.com/drive/u/?authuser=' . rawurlencode($account->accountemail);
+                $drivelabel = ($account->provider === 'onedrive')
+                    ? get_string('openinstitutionalonedrive', 'mod_portafoliomauri', s($account->accountemail))
+                    : get_string('openinstitutionaldrive', 'mod_portafoliomauri', s($account->accountemail));
+                $bulksection .= html_writer::link(
+                    $driveurl,
+                    $drivelabel,
+                    array('class' => 'btn btn-outline-success btn-sm mr-2 me-2 mb-1', 'target' => '_blank', 'rel' => 'noopener noreferrer')
+                );
+            }
+            if (is_siteadmin()) {
+                $adminportfoliourl = new moodle_url('/admin/search.php', array('query' => 'enableportfolios'));
+                $bulksection .= html_writer::link(
+                    $adminportfoliourl,
+                    get_string('enabledriveintegration', 'mod_portafoliomauri'),
+                    array('class' => 'btn btn-outline-secondary btn-sm mb-1')
+                );
+            }
+        }
+
+        $bulksection .= html_writer::end_div();
+        if ($portfoliobulkbtn === '') {
+            $bulksection .= html_writer::div(
+                get_string('bulkexportdrivehint', 'mod_portafoliomauri'),
+                'small text-muted mt-1'
+            );
+        }
+        $buttons .= $bulksection;
     }
 
     $alertclass = $account ? 'alert alert-info mb-3' : 'alert alert-warning mb-3';
@@ -1410,6 +1482,8 @@ function portafoliomauri_render_institutional_account_banner(int $cmid): string 
  * @param int $chapterid Optional single chapter ID
  * @param int $contributionid Optional single contribution ID
  * @param int $format PORTFOLIO_ADD_* display format
+ * @param int $bulk Set to 1 to export all students in bulk
+ * @param int $groupid Optional group ID when exporting in bulk
  * @return string HTML button or empty string
  */
 function portafoliomauri_get_portfolio_export_button(
@@ -1417,7 +1491,9 @@ function portafoliomauri_get_portfolio_export_button(
     int $userid = 0,
     int $chapterid = 0,
     int $contributionid = 0,
-    ?int $format = null
+    ?int $format = null,
+    int $bulk = 0,
+    int $groupid = 0
 ): string {
     global $CFG, $USER;
 
@@ -1430,9 +1506,16 @@ function portafoliomauri_get_portfolio_export_button(
         return '';
     }
 
-    $targetuserid = $userid ? $userid : (int)$USER->id;
-    if ($targetuserid !== (int)$USER->id && !has_capability('mod/portafoliomauri:viewportafoliomauris', $context)) {
-        return '';
+    if ($bulk) {
+        if (!has_capability('mod/portafoliomauri:viewportafoliomauris', $context)) {
+            return '';
+        }
+        $targetuserid = 0;
+    } else {
+        $targetuserid = $userid ? $userid : (int)$USER->id;
+        if ($targetuserid !== (int)$USER->id && !has_capability('mod/portafoliomauri:viewportafoliomauris', $context)) {
+            return '';
+        }
     }
 
     require_once($CFG->libdir . '/portfoliolib.php');
@@ -1449,10 +1532,16 @@ function portafoliomauri_get_portfolio_export_button(
             'userid' => $targetuserid,
             'chapterid' => $chapterid,
             'contributionid' => $contributionid,
+            'bulk' => $bulk,
+            'groupid' => $groupid,
         ),
         'mod_portafoliomauri'
     );
-    $button->set_formats(array(PORTFOLIO_FORMAT_RICHHTML, PORTFOLIO_FORMAT_PLAINHTML, PORTFOLIO_FORMAT_FILE));
+    if ($bulk) {
+        $button->set_formats(array(PORTFOLIO_FORMAT_FILE, PORTFOLIO_FORMAT_RICHHTML, PORTFOLIO_FORMAT_PLAINHTML));
+    } else {
+        $button->set_formats(array(PORTFOLIO_FORMAT_RICHHTML, PORTFOLIO_FORMAT_PLAINHTML, PORTFOLIO_FORMAT_FILE));
+    }
     return (string)$button->to_html($format);
 }
 
@@ -1472,6 +1561,12 @@ if (class_exists('portfolio_module_caller_base')) {
         protected $chapterid = 0;
         /** @var int Optional contribution ID. */
         protected $contributionid = 0;
+        /** @var int Set to 1 to export all students' portfolios in bulk. */
+        protected $bulk = 0;
+        /** @var int Optional group ID filter for bulk export. */
+        protected $groupid = 0;
+        /** @var int Count of students included in bulk export. */
+        protected $bulkstudentcount = 0;
         /** @var stdClass|null Portafoliomauri record. */
         protected $portafoliomauri = null;
         /** @var stdClass|null Target student user record. */
@@ -1494,6 +1589,8 @@ if (class_exists('portfolio_module_caller_base')) {
                 'userid' => false,
                 'chapterid' => false,
                 'contributionid' => false,
+                'bulk' => false,
+                'groupid' => false,
             );
         }
 
@@ -1503,7 +1600,7 @@ if (class_exists('portfolio_module_caller_base')) {
          * @return array
          */
         public static function base_supported_formats() {
-            return array(PORTFOLIO_FORMAT_RICHHTML, PORTFOLIO_FORMAT_PLAINHTML, PORTFOLIO_FORMAT_FILE);
+            return array(PORTFOLIO_FORMAT_FILE, PORTFOLIO_FORMAT_RICHHTML, PORTFOLIO_FORMAT_PLAINHTML);
         }
 
         /**
@@ -1528,6 +1625,24 @@ if (class_exists('portfolio_module_caller_base')) {
             }
             $this->course = $DB->get_record('course', array('id' => $this->cm->course), '*', MUST_EXIST);
             $this->portafoliomauri = $DB->get_record('portafoliomauri', array('id' => $this->cm->instance), '*', MUST_EXIST);
+
+            if (!empty($this->bulk)) {
+                $students = get_users_by_capability(
+                    $context,
+                    'mod/portafoliomauri:submitportfolio',
+                    'u.id, u.firstname, u.lastname, u.email',
+                    'u.lastname ASC, u.firstname ASC',
+                    '',
+                    '',
+                    (int)$this->groupid,
+                    '',
+                    false,
+                    true
+                );
+                $this->bulkstudentcount = count($students);
+                $this->supportedformats = self::base_supported_formats();
+                return;
+            }
 
             $targetuserid = !empty($this->userid) ? (int)$this->userid : (int)$USER->id;
             $this->userid = $targetuserid;
@@ -1628,7 +1743,7 @@ if (class_exists('portfolio_module_caller_base')) {
             if (!has_capability('mod/portafoliomauri:exporttoportfolio', $context)) {
                 return false;
             }
-            if ($this->userid !== (int)$USER->id) {
+            if ($this->bulk || $this->userid !== (int)$USER->id) {
                 if (!has_capability('mod/portafoliomauri:viewportafoliomauris', $context)) {
                     return false;
                 }
@@ -1646,11 +1761,32 @@ if (class_exists('portfolio_module_caller_base')) {
          * @return void
          */
         public function prepare_package() {
-            global $USER;
+            global $CFG, $USER;
 
             $context = context_module::instance($this->cm->id);
             $exporter = $this->get('exporter');
             $account = \mod_portafoliomauri\institutional_account::get_default_account((int)$USER->id);
+
+            if (!empty($this->bulk)) {
+                require_once($CFG->dirroot . '/mod/portafoliomauri/tool/export/locallib.php');
+                list($zippath, $downloadname) = portafoliomauritool_export_build_bulk_zip(
+                    $this->cm,
+                    $this->course,
+                    $this->portafoliomauri,
+                    $account,
+                    (int)$this->groupid
+                );
+                $exporter->write_new_file(file_get_contents($zippath), $downloadname, false);
+                @unlink($zippath);
+
+                \mod_portafoliomauri\event\portfolio_exported::create_for_export(
+                    $this->portafoliomauri,
+                    $context,
+                    (int)$USER->id,
+                    'moodleportfolio_bulk'
+                )->trigger();
+                return;
+            }
 
             foreach ($this->exportfiles as $file) {
                 $exporter->copy_existing_file($file);
@@ -1708,6 +1844,23 @@ if (class_exists('portfolio_module_caller_base')) {
          * @return string
          */
         public function get_sha1() {
+            global $DB;
+
+            if (!empty($this->bulk)) {
+                $maxcontrib = (int)$DB->get_field(
+                    'portafoliomauri_contribs',
+                    'MAX(timemodified)',
+                    array('portafoliomauriid' => $this->portafoliomauri->id)
+                );
+                return sha1(implode('|', array(
+                    'bulk',
+                    $this->portafoliomauri->id,
+                    $this->groupid,
+                    $this->bulkstudentcount,
+                    $maxcontrib,
+                )));
+            }
+
             $parts = array($this->portafoliomauri->id, $this->userid, $this->chapterid, $this->contributionid);
             foreach ($this->chapters as $ch) {
                 $parts[] = $ch->id . ':' . $ch->timemodified;
@@ -1743,6 +1896,9 @@ if (class_exists('portfolio_module_caller_base')) {
         public function get_return_url() {
             global $USER;
 
+            if (!empty($this->bulk)) {
+                return new moodle_url('/mod/portafoliomauri/submissions.php', array('id' => $this->cm->id));
+            }
             if ($this->userid && $this->userid !== (int)$USER->id) {
                 return new moodle_url('/mod/portafoliomauri/viewcontribute.php', array(
                     'id' => $this->cm->id,

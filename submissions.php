@@ -80,15 +80,16 @@ $tabs = array(
     new tabobject('nocomments', $nocommentsurl, get_string('nocomments', 'mod_portafoliomauri')),
 );
 
+$groupmode = groups_get_activity_groupmode($cm);
+$currentgroup = groups_get_activity_group($cm, true);
+
 echo get_string('studentportafoliomauris', 'mod_portafoliomauri');
 echo '<br />';
-echo portafoliomauri_render_institutional_account_banner($cm->id);
+echo portafoliomauri_render_institutional_account_banner($cm->id, (int)$currentgroup, true);
 echo $OUTPUT->tabtree($tabs, $currenttab);
 echo get_string('filterlist', 'mod_portafoliomauri');
 
 $tabindex = 1;
-$groupmode = groups_get_activity_groupmode($cm);
-$currentgroup = groups_get_activity_group($cm, true);
 groups_print_activity_menu($cm, new moodle_url('/mod/portafoliomauri/submissions.php', array('id' => $cm->id)));
 
 $perpage = (int)get_user_preferences('portafoliomauri_perpage', 10);

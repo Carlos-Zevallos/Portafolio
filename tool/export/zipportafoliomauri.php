@@ -33,6 +33,8 @@ global $CFG, $DB, $USER, $PAGE;
 $id = required_param('id', PARAM_INT); // Course Module ID.
 $chapterid = optional_param('chapterid', 0, PARAM_INT); // Chapter ID.
 $userid = optional_param('userid', 0, PARAM_INT); // Target student user ID (0 = current user).
+$bulk = optional_param('bulk', 0, PARAM_BOOL); // Export all students in a single archive.
+$groupid = optional_param('groupid', 0, PARAM_INT); // Optional group filter for bulk export.
 
 $cm = get_coursemodule_from_id('portafoliomauri', $id, 0, false, MUST_EXIST);
 $course = $DB->get_record('course', array('id' => $cm->course), '*', MUST_EXIST);
@@ -43,6 +45,34 @@ require_course_login($course, true, $cm);
 $context = context_module::instance($cm->id);
 require_capability('mod/portafoliomauri:view', $context);
 require_capability('portafoliomauritool/print:print', $context);
+
+if ($bulk) {
+    require_sesskey();
+    require_capability('mod/portafoliomauri:viewportafoliomauris', $context);
+    $institutionalaccount = \mod_portafoliomauri\institutional_account::enforce_if_required((int)$USER->id, $cm->id, true);
+
+    $PAGE->set_url('/mod/portafoliomauri/tool/export/zipportafoliomauri.php', array(
+        'id' => $cm->id,
+        'bulk' => 1,
+        'groupid' => $groupid,
+    ));
+
+    list($zippath, $downloadname) = portafoliomauritool_export_build_bulk_zip(
+        $cm,
+        $course,
+        $portafoliomauri,
+        $institutionalaccount,
+        $groupid
+    );
+    \mod_portafoliomauri\event\portfolio_exported::create_for_export($portafoliomauri, $context, (int)$USER->id, 'zip_bulk')->trigger();
+
+    header('Content-Type: application/zip');
+    header('Content-Disposition: attachment; filename="' . $downloadname . '"');
+    header('Content-Length: ' . filesize($zippath));
+    readfile($zippath);
+    @unlink($zippath);
+    exit;
+}
 
 $targetuserid = $userid ? $userid : (int)$USER->id;
 $institutionalaccount = null;
@@ -72,18 +102,6 @@ $PAGE->set_url('/mod/portafoliomauri/tool/export/zipportafoliomauri.php', array(
     'userid' => $targetuserid,
 ));
 
-$chapters = portafoliomauri_preload_chapters($portafoliomauri);
-$additionalchapters = portafoliomauri_preload_userchapters($portafoliomauri, $targetuserid);
-if ($additionalchapters) {
-    $chapters = $chapters + $additionalchapters;
-}
-
-$allchapters = $DB->get_records('portafoliomauri_chapters', array('portafoliomauriid' => $portafoliomauri->id, 'userid' => 0), 'pagenum');
-$alluserchapters = $DB->get_records('portafoliomauri_chapters', array('portafoliomauriid' => $portafoliomauri->id, 'userid' => $targetuserid), 'pagenum');
-if ($alluserchapters) {
-    $allchapters = $alluserchapters + $allchapters;
-}
-
 $workdir = make_temp_directory('mod_portafoliomauri/zipportafoliomauri');
 $filename = "{$course->id}-{$portafoliomauri->id}-{$targetuserid}-{$USER->id}.zip";
 $zippath = $workdir . '/' . $filename;
@@ -94,57 +112,17 @@ if (file_exists($zippath)) {
 $zipfile = new zip_archive();
 $zipfile->open($zippath);
 
-$output = '';
-$output .= "<div class='portafoliomauri_name'>" . format_string($portafoliomauri->name, true, array('context' => $context)) . "</div>";
+portafoliomauritool_export_populate_student_zip(
+    $zipfile,
+    $context,
+    $course,
+    $portafoliomauri,
+    $cm,
+    $targetuser,
+    $institutionalaccount,
+    ''
+);
 
-portafoliomauritool_export_add_filearea_to_zip($zipfile, $context->id, 'intro', 0);
-$intro = str_replace('@@PLUGINFILE@@', 'intro', (string)$portafoliomauri->intro);
-$output .= "<div class='portafoliomauri_intro'>" . format_text($intro, $portafoliomauri->introformat, array('noclean' => true, 'context' => $context)) . "</div>";
-
-$output .= portafoliomauritool_export_get_summary($context, $course, $portafoliomauri, $targetuser, $institutionalaccount);
-
-list($toc, $titles) = portafoliomauritool_export_get_toc($chapters, $portafoliomauri, $cm);
-$output .= $toc;
-
-$link1 = $CFG->wwwroot . '/mod/portafoliomauri/viewportafoliomauri.php?id=' . $cm->id . '&chapterid=';
-$link2 = $CFG->wwwroot . '/mod/portafoliomauri/viewportafoliomauri.php?id=' . $cm->id;
-
-foreach ($chapters as $ch) {
-    if (!isset($allchapters[$ch->id])) {
-        continue;
-    }
-    $chapter = $allchapters[$ch->id];
-    if ($chapter->hidden) {
-        continue;
-    }
-
-    $output .= '<div class="portafoliomauri_chapter"><a name="ch' . $ch->id . '"></a>';
-    if (!$portafoliomauri->customtitles) {
-        $output .= '<p class="portafoliomauri_chapter_title">' . $titles[$ch->id] . '</p>';
-    }
-    $content = str_replace($link1, '#ch', $chapter->content);
-    $content = str_replace($link2, '#top', $content);
-
-    portafoliomauritool_export_add_filearea_to_zip($zipfile, $context->id, 'chapter', $ch->id);
-    $content = str_replace('@@PLUGINFILE@@', 'chapter', $content);
-    $output .= format_text($content, $chapter->contentformat, array('noclean' => true, 'context' => $context));
-
-    $contriblist = portafoliomauri_get_user_contributions($chapter->id, $chapter->portafoliomauriid, $targetuserid);
-    if ($contriblist) {
-        foreach ($contriblist as $contrib) {
-            if (!empty($contrib->hidden) && $targetuserid !== (int)$USER->id) {
-                continue;
-            }
-            $output .= portafoliomauritool_export_add_contribution($zipfile, $context, $contrib);
-        }
-    }
-    $output .= '</div>';
-}
-
-$zipfile->add_file_from_pathname('styles.css', __DIR__ . '/styles.css');
-$head = "<meta charset=\"utf-8\"><link rel='stylesheet' type='text/css' href='styles.css'>";
-$html = "<!DOCTYPE html><html><head>$head</head><body>$output</body></html>";
-$zipfile->add_file_from_string('index.html', $html);
 $zipfile->close();
 
 \mod_portafoliomauri\event\portfolio_exported::create_for_export($portafoliomauri, $context, $targetuserid, 'zip')->trigger();
