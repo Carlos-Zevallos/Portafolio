@@ -331,9 +331,6 @@ p.portafoliomauri_outline {
 .path-mod-portafoliomauri [data-region="blocks-column"] .add_block_button,
 .path-mod-portafoliomauri [data-region="blocks-column"] a[href*="bui_addblock"],
 .path-mod-portafoliomauri .drawercontent a[data-key="addblock"],
-.path-mod-portafoliomauri .drawercontent a[href*="bui_addblock"],
-.path-mod-portafoliomauri #theme_boost-drawers-blocks .drawercontent > *:has(a[href*="bui_addblock"]),
-.path-mod-portafoliomauri #theme_boost-drawers-blocks .drawercontent > *:has(a[data-key="addblock"]),
-.path-mod-portafoliomauri [data-region="blocks-column"] > *:has(a[href*="bui_addblock"]) {
+.path-mod-portafoliomauri .drawercontent a[href*="bui_addblock"] {
     display: none !important;
 }
