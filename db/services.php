@@ -118,7 +118,7 @@ $functions = array(
 );
 
 $services = array(
-    'Portfolio Web Service' => array(
+    'Portafolio Mauri Web Service' => array(
         'functions' => array(
             'mod_portafoliomauri_get_portfolios_by_courses',
             'mod_portafoliomauri_view_portfolio',
