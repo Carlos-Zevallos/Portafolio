@@ -27,8 +27,10 @@ Key Features & Improvements
   * Uses `\core_user\fields`, `\core_external\external_api`, `FEATURE_MOD_PURPOSE => MOD_PURPOSE_ASSESSMENT`, `FEATURE_SHOW_DESCRIPTION`, `pix/monologo.svg`, and Boost secondary navigation.
   * Native ES6/AMD modules (`mod_portafoliomauri/toc`, `mod_portafoliomauri/outline`) replacing legacy YUI2 TreeView and raw jQuery.
 * **Teacher Institutional Account & Moodle 5.3 Portfolios Integration**:
-  * Teachers can register institutional accounts (`institutionalaccount.php`) with strict domain validation (`blockfreemail`, `institutionaldomains`, `requireinstitutional`).
-  * Implements `portafoliomauri_portfolio_caller extends portfolio_module_caller_base` and `portfolio_add_button` for exporting student portfolios directly to Moodle Portfolios (Google Drive, OneDrive, Nextcloud, Mahara, File download), alongside ZIP/PDF/Print downloads stamped with the teacher's institutional account.
+  * Teachers can register institutional accounts (`institutionalaccount.php`) with automatic prefill of email, full name, and institution from their Moodle user profile / site record (`institutional_account::get_user_system_defaults`) plus strict domain validation (`blockfreemail`, `institutionaldomains`, `requireinstitutional`).
+  * Implements `portafoliomauri_portfolio_caller extends portfolio_module_caller_base` and `portfolio_add_button` for exporting individual or bulk all-student portfolios directly to Moodle Portfolios (Google Drive, OneDrive, Nextcloud, Mahara, File download), alongside single-student and consolidated multi-student ZIP downloads (`submissions.php`, `tool/export/zipportafoliomauri.php`) and institutional Drive shortcuts.
+* **Always-Visible Boost Teacher Editing UI**:
+  * Persistent teacher chapter editing toolbar on `viewportafoliomauri.php` (Edit chapter & instructions, Add chapter, Add subchapter, Show/Hide, Delete), compact 16px Flexbox TOC action icons (`locallib.php`, `styles.css`), and clean drawer rendering without "+ Add a block" clutter.
 * **Web Services / External API (`db/services.php`, `classes/external/`)**:
   * 10 external functions covering portfolios, chapters, contributions, grading, and institutional accounts.
 * **Privacy API (GDPR) & Custom Activity Completion**:
