@@ -70,11 +70,13 @@ if ($accountid && $action !== 'delete') {
     $mform->set_data($existing);
 } else {
     $defaults = institutional_account::get_user_system_defaults((int)$USER->id);
+    $detectedprovider = institutional_account::detect_cloud_provider($defaults['accountemail']);
     $mform->set_data(array(
         'id' => $cm->id,
         'accountemail' => $defaults['accountemail'],
         'accountname' => $defaults['accountname'],
         'institution' => $defaults['institution'],
+        'provider' => ($detectedprovider === 'onedrive' || $detectedprovider === 'googledrive') ? $detectedprovider : 'institutional',
     ));
 }
 

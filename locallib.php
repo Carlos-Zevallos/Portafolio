@@ -1436,37 +1436,31 @@ function portafoliomauri_render_institutional_account_banner(int $cmid, int $gro
                 get_string('bulkexportdrive', 'mod_portafoliomauri') . ': ' . $portfoliobulkbtn,
                 'd-inline-flex flex-wrap align-items-center mr-2 me-2 mb-1'
             );
-        } else {
-            if ($account && !empty($account->accountemail)) {
-                $driveurl = ($account->provider === 'onedrive')
-                    ? 'https://onedrive.live.com/'
-                    : 'https://drive.google.com/drive/u/?authuser=' . rawurlencode($account->accountemail);
-                $drivelabel = ($account->provider === 'onedrive')
-                    ? get_string('openinstitutionalonedrive', 'mod_portafoliomauri', s($account->accountemail))
-                    : get_string('openinstitutionaldrive', 'mod_portafoliomauri', s($account->accountemail));
+        }
+
+        if ($account && !empty($account->accountemail)) {
+            $detected = \mod_portafoliomauri\institutional_account::detect_cloud_provider(
+                $account->accountemail,
+                $account->provider
+            );
+            $targets = ($detected === 'both') ? array('onedrive', 'googledrive') : array($detected);
+            foreach ($targets as $target) {
+                $cloudurl = \mod_portafoliomauri\institutional_account::get_cloud_destination_url($target, $account->accountemail);
+                $labelkey = ($target === 'onedrive') ? 'bulkexportonedrive' : 'bulkexportgoogledrive';
+                $btnclass = ($target === 'onedrive') ? 'btn btn-outline-primary btn-sm mr-2 me-2 mb-1' : 'btn btn-outline-success btn-sm mr-2 me-2 mb-1';
                 $bulksection .= html_writer::link(
-                    $driveurl,
-                    $drivelabel,
-                    array('class' => 'btn btn-outline-success btn-sm mr-2 me-2 mb-1', 'target' => '_blank', 'rel' => 'noopener noreferrer')
-                );
-            }
-            if (is_siteadmin()) {
-                $adminportfoliourl = new moodle_url('/admin/search.php', array('query' => 'enableportfolios'));
-                $bulksection .= html_writer::link(
-                    $adminportfoliourl,
-                    get_string('enabledriveintegration', 'mod_portafoliomauri'),
-                    array('class' => 'btn btn-outline-secondary btn-sm mb-1')
+                    $bulkurl,
+                    get_string($labelkey, 'mod_portafoliomauri', s($account->accountemail)),
+                    array(
+                        'class' => $btnclass,
+                        'data-cloudurl' => $cloudurl,
+                        'onclick' => "window.open(this.getAttribute('data-cloudurl'), '_blank', 'noopener'); return true;",
+                    )
                 );
             }
         }
 
         $bulksection .= html_writer::end_div();
-        if ($portfoliobulkbtn === '') {
-            $bulksection .= html_writer::div(
-                get_string('bulkexportdrivehint', 'mod_portafoliomauri'),
-                'small text-muted mt-1'
-            );
-        }
         $buttons .= $bulksection;
     }
 

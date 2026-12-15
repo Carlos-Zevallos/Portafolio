@@ -121,6 +121,66 @@ class institutional_account {
     }
 
     /**
+     * Detects whether an institutional email uses Microsoft 365 (OneDrive/Outlook) or Google Workspace (Google Drive).
+     *
+     * @param string $email
+     * @param string $selectedprovider
+     * @return string 'onedrive', 'googledrive', or 'both'
+     */
+    public static function detect_cloud_provider(string $email, string $selectedprovider = 'institutional'): string {
+        if ($selectedprovider === 'onedrive' || $selectedprovider === 'googledrive') {
+            return $selectedprovider;
+        }
+
+        $email = trim(strtolower($email));
+        $atpos = strrpos($email, '@');
+        if ($atpos === false) {
+            return 'both';
+        }
+        $domain = substr($email, $atpos + 1);
+        if ($domain === '') {
+            return 'both';
+        }
+
+        if (preg_match('/^(outlook|office|live|hotmail|msn)\./', $domain) || str_contains($domain, 'microsoft')) {
+            return 'onedrive';
+        }
+        if (preg_match('/^(gmail|googlemail|google)\./', $domain)) {
+            return 'googledrive';
+        }
+
+        if (function_exists('getmxrr')) {
+            $mxhosts = array();
+            if (@getmxrr($domain, $mxhosts) && !empty($mxhosts)) {
+                $mxjoined = strtolower(implode(' ', $mxhosts));
+                if (str_contains($mxjoined, 'outlook.com') || str_contains($mxjoined, 'microsoft') || str_contains($mxjoined, 'hotmail.com')) {
+                    return 'onedrive';
+                }
+                if (str_contains($mxjoined, 'google.com') || str_contains($mxjoined, 'googlemail.com')) {
+                    return 'googledrive';
+                }
+            }
+        }
+
+        return 'both';
+    }
+
+    /**
+     * Returns the direct cloud destination URL tailored to the teacher's institutional account.
+     *
+     * @param string $provider 'onedrive' or 'googledrive'
+     * @param string $email
+     * @return string
+     */
+    public static function get_cloud_destination_url(string $provider, string $email): string {
+        $encoded = rawurlencode(trim($email));
+        if ($provider === 'onedrive') {
+            return 'https://www.office.com/launch/onedrive?login_hint=' . $encoded;
+        }
+        return 'https://drive.google.com/drive/u/?authuser=' . $encoded;
+    }
+
+    /**
      * Returns prefill defaults for the institutional account form from the user's Moodle profile and site record.
      *
      * @param int $userid
