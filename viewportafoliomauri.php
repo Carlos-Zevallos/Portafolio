@@ -57,13 +57,8 @@ $viewhidden = has_capability('mod/portafoliomauri:viewhiddenchapters', $context)
 $allowcontribute = has_capability('mod/portafoliomauri:submitportfolio', $context);
 
 if ($allowedit) {
-    if ($edit != -1 && confirm_sesskey()) {
-        $USER->editing = $edit;
-    } else if (isset($USER->editing)) {
-        $edit = $USER->editing;
-    } else {
-        $edit = 0;
-    }
+    // Keep chapter editing icons and controls always visible for teachers so errors can be corrected anytime.
+    $edit = 1;
 } else {
     $edit = 0;
 }
@@ -226,6 +221,44 @@ if (!$portafoliomauri->customtitles) {
 $contriblist = portafoliomauri_get_user_contributions($chapter->id, $chapter->portafoliomauriid, $USER->id, $showshared);
 $chaptertext = file_rewrite_pluginfile_urls($chapter->content, 'pluginfile.php', $context->id, 'mod_portafoliomauri', 'chapter', $chapter->id);
 echo format_text($chaptertext, $chapter->contentformat, array('noclean' => true, 'context' => $context));
+
+if ($allowedit) {
+    $editurl = new moodle_url('/mod/portafoliomauri/edit.php', array('cmid' => $cm->id, 'id' => $chapter->id));
+    $addchapurl = new moodle_url('/mod/portafoliomauri/edit.php', array('cmid' => $cm->id, 'pagenum' => $chapter->pagenum, 'subchapter' => 0));
+    $addsuburl = new moodle_url('/mod/portafoliomauri/edit.php', array('cmid' => $cm->id, 'pagenum' => $chapter->pagenum, 'subchapter' => 1));
+    $toggleurl = new moodle_url('/mod/portafoliomauri/show.php', array('id' => $cm->id, 'chapterid' => $chapter->id, 'sesskey' => sesskey()));
+    $deleteurl = new moodle_url('/mod/portafoliomauri/delete.php', array('id' => $cm->id, 'chapterid' => $chapter->id, 'sesskey' => sesskey()));
+
+    echo html_writer::start_div('portafoliomauri-teacher-toolbar');
+    echo html_writer::link(
+        $editurl,
+        $OUTPUT->pix_icon('t/edit', '', 'moodle', array('class' => 'icon')) . ' ' . get_string('editchapter', 'mod_portafoliomauri'),
+        array('class' => 'btn btn-primary btn-sm')
+    );
+    echo html_writer::link(
+        $addchapurl,
+        $OUTPUT->pix_icon('t/add', '', 'moodle', array('class' => 'icon')) . ' ' . get_string('addchapter', 'mod_portafoliomauri'),
+        array('class' => 'btn btn-outline-secondary btn-sm')
+    );
+    echo html_writer::link(
+        $addsuburl,
+        $OUTPUT->pix_icon('t/add', '', 'moodle', array('class' => 'icon')) . ' ' . get_string('addsubchapter', 'mod_portafoliomauri'),
+        array('class' => 'btn btn-outline-secondary btn-sm')
+    );
+    $toggleicon = $chapter->hidden ? 't/show' : 't/hide';
+    $togglelabel = $chapter->hidden ? get_string('showchapter', 'mod_portafoliomauri') : get_string('hidechapter', 'mod_portafoliomauri');
+    echo html_writer::link(
+        $toggleurl,
+        $OUTPUT->pix_icon($toggleicon, '', 'moodle', array('class' => 'icon')) . ' ' . $togglelabel,
+        array('class' => 'btn btn-outline-secondary btn-sm')
+    );
+    echo html_writer::link(
+        $deleteurl,
+        $OUTPUT->pix_icon('t/delete', '', 'moodle', array('class' => 'icon')) . ' ' . get_string('deletechapter', 'mod_portafoliomauri'),
+        array('class' => 'btn btn-outline-danger btn-sm')
+    );
+    echo html_writer::end_div();
+}
 
 echo $OUTPUT->box_start('portafoliomauri_actions');
 if (!$allowedit && $allowcontribute) {

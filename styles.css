@@ -236,3 +236,94 @@ p.portafoliomauri_outline {
 .path-mod-portafoliomauri .portafoliomauri_content .singlebutton {
     display: inline-block;
 }
+
+/* Orderly Boost styling for TOC icons, teacher toolbar, and fake block drawer */
+#portafoliomauri-toc .portafoliomauri-toc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 0;
+}
+
+#portafoliomauri-toc .portafoliomauri-toc-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    word-break: break-word;
+    font-size: 0.875rem;
+    line-height: 1.35;
+}
+
+#portafoliomauri-toc .portafoliomauri-toc-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+#portafoliomauri-toc .portafoliomauri-toc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    text-decoration: none;
+}
+
+#portafoliomauri-toc .portafoliomauri-toc-btn:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+.mod_portafoliomauri .iconsmall,
+.mod_portafoliomauri .portafoliomauri-toc-icon,
+#portafoliomauri-toc img,
+#portafoliomauri-toc svg,
+#portafoliomauri-toc .icon,
+.mod_portafoliomauri .portafoliomauri_faq img,
+.mod_portafoliomauri .portafoliomauri_faq .icon {
+    width: 16px !important;
+    height: 16px !important;
+    max-width: 16px !important;
+    max-height: 16px !important;
+    font-size: 16px !important;
+    line-height: 16px !important;
+    margin: 0 !important;
+    vertical-align: middle;
+}
+
+.mod_portafoliomauri .portafoliomauri_faq {
+    margin-top: 8px;
+    font-size: 0.85rem;
+}
+
+.portafoliomauri-teacher-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0 8px 0;
+    padding: 10px 12px;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+}
+
+.portafoliomauri-teacher-toolbar .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.portafoliomauri-teacher-toolbar .icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+    margin: 0;
+}
+
+.path-mod-portafoliomauri .add_block_button,
+.path-mod-portafoliomauri [data-region="blocks-column"] .block-add {
+    display: none;
+}

@@ -333,6 +333,7 @@ function portafoliomauri_add_fake_block(array $chapters, stdClass $chapter, stdC
         $bc->content .= $OUTPUT->single_button($reportlink, get_string('courseoverview', 'mod_portafoliomauri'), 'get');
     }
 
+    $PAGE->blocks->show_only_fake_blocks(true);
     $regions = $PAGE->blocks->get_regions();
     $firstregion = reset($regions);
     $PAGE->blocks->add_fake_block($bc, $firstregion);
@@ -373,6 +374,7 @@ function portafoliomauri_add_fakeuser_block(array $chapters, stdClass $chapter, 
     $bc->attributes['class'] = 'block';
     $bc->content = $toc;
 
+    $PAGE->blocks->show_only_fake_blocks(true);
     $regions = $PAGE->blocks->get_regions();
     $firstregion = reset($regions);
     $PAGE->blocks->add_fake_block($bc, $firstregion);
@@ -458,41 +460,45 @@ function portafoliomauri_get_toc(array $chapters, stdClass $chapter, stdClass $p
                 }
             }
 
+            $toc .= '<div class="portafoliomauri-toc-row">';
+            $toc .= '<span class="portafoliomauri-toc-title">';
             if ($ch->id == $chapter->id) {
                 $toc .= '<strong>' . $title . '</strong>';
             } else {
                 $toc .= '<a title="' . s($title) . '" href="viewportafoliomauri.php?id=' . $cm->id . '&amp;chapterid=' . $ch->id . '">' .
                     $title . '</a>';
             }
-            $toc .= '&nbsp;&nbsp;';
+            $toc .= '</span>';
+            $toc .= '<span class="portafoliomauri-toc-actions">';
             if ($i != 1) {
-                $toc .= ' <a title="' . get_string('up') . '" href="move.php?id=' . $cm->id . '&amp;chapterid=' . $ch->id .
-                    '&amp;up=1&amp;sesskey=' . $USER->sesskey . '">
-                    <img src="' . $OUTPUT->image_url('t/up') . '" class="iconsmall" alt="' . get_string('up') . '" /></a>';
+                $toc .= '<a class="portafoliomauri-toc-btn" title="' . get_string('up') . '" href="move.php?id=' . $cm->id . '&amp;chapterid=' . $ch->id .
+                    '&amp;up=1&amp;sesskey=' . $USER->sesskey . '">' .
+                    $OUTPUT->pix_icon('t/up', get_string('up'), 'moodle', array('class' => 'iconsmall portafoliomauri-toc-icon')) . '</a>';
             }
             if ($i != $total) {
-                $toc .= ' <a title="' . get_string('down') . '" href="move.php?id=' . $cm->id . '&amp;chapterid=' . $ch->id .
-                    '&amp;up=0&amp;sesskey=' . $USER->sesskey . '">
-                    <img src="' . $OUTPUT->image_url('t/down') . '" class="iconsmall" alt="' . get_string('down') . '" /></a>';
+                $toc .= '<a class="portafoliomauri-toc-btn" title="' . get_string('down') . '" href="move.php?id=' . $cm->id . '&amp;chapterid=' . $ch->id .
+                    '&amp;up=0&amp;sesskey=' . $USER->sesskey . '">' .
+                    $OUTPUT->pix_icon('t/down', get_string('down'), 'moodle', array('class' => 'iconsmall portafoliomauri-toc-icon')) . '</a>';
             }
-            $toc .= ' <a title="' . get_string('edit') . '" href="edit.php?cmid=' . $cm->id . '&amp;id=' . $ch->id . '">
-            <img src="' . $OUTPUT->image_url('t/edit') . '" class="iconsmall" alt="' . get_string('edit') . '" /></a>';
-            $toc .= ' <a title="' . get_string('delete') . '" href="delete.php?id=' . $cm->id . '&amp;chapterid=' . $ch->id .
-                '&amp;sesskey=' . $USER->sesskey . '">
-                <img src="' . $OUTPUT->image_url('t/delete') . '" class="iconsmall" alt="' . get_string('delete') . '" /></a>';
+            $toc .= '<a class="portafoliomauri-toc-btn" title="' . get_string('edit') . '" href="edit.php?cmid=' . $cm->id . '&amp;id=' . $ch->id . '">' .
+                $OUTPUT->pix_icon('t/edit', get_string('edit'), 'moodle', array('class' => 'iconsmall portafoliomauri-toc-icon')) . '</a>';
+            $toc .= '<a class="portafoliomauri-toc-btn" title="' . get_string('delete') . '" href="delete.php?id=' . $cm->id . '&amp;chapterid=' . $ch->id .
+                '&amp;sesskey=' . $USER->sesskey . '">' .
+                $OUTPUT->pix_icon('t/delete', get_string('delete'), 'moodle', array('class' => 'iconsmall portafoliomauri-toc-icon')) . '</a>';
             if ($ch->hidden) {
-                $toc .= ' <a title="' . get_string('show') . '" href="show.php?id=' . $cm->id . '&amp;chapterid=' . $ch->id .
-                    '&amp;sesskey=' . $USER->sesskey . '">
-                    <img src="' . $OUTPUT->image_url('t/show') . '" class="iconsmall" alt="' . get_string('show') . '" /></a>';
+                $toc .= '<a class="portafoliomauri-toc-btn" title="' . get_string('show') . '" href="show.php?id=' . $cm->id . '&amp;chapterid=' . $ch->id .
+                    '&amp;sesskey=' . $USER->sesskey . '">' .
+                    $OUTPUT->pix_icon('t/show', get_string('show'), 'moodle', array('class' => 'iconsmall portafoliomauri-toc-icon')) . '</a>';
             } else {
-                $toc .= ' <a title="' . get_string('hide') . '" href="show.php?id=' . $cm->id . '&amp;chapterid=' . $ch->id .
-                    '&amp;sesskey=' . $USER->sesskey . '">
-                    <img src="' . $OUTPUT->image_url('t/hide') . '" class="iconsmall" alt="' . get_string('hide') . '" /></a>';
+                $toc .= '<a class="portafoliomauri-toc-btn" title="' . get_string('hide') . '" href="show.php?id=' . $cm->id . '&amp;chapterid=' . $ch->id .
+                    '&amp;sesskey=' . $USER->sesskey . '">' .
+                    $OUTPUT->pix_icon('t/hide', get_string('hide'), 'moodle', array('class' => 'iconsmall portafoliomauri-toc-icon')) . '</a>';
             }
-            $toc .= ' <a title="' . get_string('addafter', 'mod_portafoliomauri') . '" href="edit.php?cmid=' . $cm->id .
-                '&amp;pagenum=' . $ch->pagenum . '&amp;subchapter=' . $ch->subchapter . '">
-                <img src="' . $OUTPUT->image_url('add', 'mod_portafoliomauri') . '" class="iconsmall" alt="' .
-                get_string('addafter', 'mod_portafoliomauri') . '" /></a>';
+            $toc .= '<a class="portafoliomauri-toc-btn" title="' . get_string('addafter', 'mod_portafoliomauri') . '" href="edit.php?cmid=' . $cm->id .
+                '&amp;pagenum=' . $ch->pagenum . '&amp;subchapter=' . $ch->subchapter . '">' .
+                $OUTPUT->pix_icon('t/add', get_string('addafter', 'mod_portafoliomauri'), 'moodle', array('class' => 'iconsmall portafoliomauri-toc-icon')) . '</a>';
+            $toc .= '</span>';
+            $toc .= '</div>';
             $toc .= (!$ch->subchapter) ? '<ul>' : '</li>';
             $first = 0;
         }
@@ -621,40 +627,44 @@ function portafoliomauri_get_usertoc(array $chapters, stdClass $chapter, stdClas
                 }
             }
 
+            $toc .= '<div class="portafoliomauri-toc-row">';
+            $toc .= '<span class="portafoliomauri-toc-title">';
             if ($ch->id == $chapter->id) {
                 $toc .= '<strong>' . $title . '</strong>';
             } else {
                 $toc .= '<a title="' . s($title) . '" href="viewportafoliomauri.php?id=' . $cm->id . '&amp;chapterid=' . $ch->id .
                     '&amp;useredit=1">' . $title . '</a>';
             }
-            $toc .= '&nbsp;&nbsp;';
+            $toc .= '</span>';
+            $toc .= '<span class="portafoliomauri-toc-actions">';
             if (portafoliomauri_check_user_chapter($ch, $userid)) {
                 if ($i != 1) {
                     if (!portafoliomauri_get_first_userchapter($portafoliomauri->id, $ch->id, $userid)) {
-                        $toc .= ' <a title="' . get_string('up') . '" href="moveuserchapter.php?id=' . $cm->id .
-                            '&amp;chapterid=' . $ch->id . '&amp;up=1&amp;sesskey=' . $USER->sesskey . '">
-                            <img src="' . $OUTPUT->image_url('t/up') . '" class="iconsmall" alt="' . get_string('up') . '" /></a>';
+                        $toc .= '<a class="portafoliomauri-toc-btn" title="' . get_string('up') . '" href="moveuserchapter.php?id=' . $cm->id .
+                            '&amp;chapterid=' . $ch->id . '&amp;up=1&amp;sesskey=' . $USER->sesskey . '">' .
+                            $OUTPUT->pix_icon('t/up', get_string('up'), 'moodle', array('class' => 'iconsmall portafoliomauri-toc-icon')) . '</a>';
                     }
                 }
                 if ($i != $total) {
-                    $toc .= ' <a title="' . get_string('down') . '" href="moveuserchapter.php?id=' . $cm->id .
-                        '&amp;chapterid=' . $ch->id . '&amp;up=0&amp;sesskey=' . $USER->sesskey . '">
-                        <img src="' . $OUTPUT->image_url('t/down') . '" class="iconsmall" alt="' . get_string('down') . '" /></a>';
+                    $toc .= '<a class="portafoliomauri-toc-btn" title="' . get_string('down') . '" href="moveuserchapter.php?id=' . $cm->id .
+                        '&amp;chapterid=' . $ch->id . '&amp;up=0&amp;sesskey=' . $USER->sesskey . '">' .
+                        $OUTPUT->pix_icon('t/down', get_string('down'), 'moodle', array('class' => 'iconsmall portafoliomauri-toc-icon')) . '</a>';
                 }
-                $toc .= ' <a title="' . get_string('edit') . '" href="editstudent.php?cmid=' . $cm->id . '&amp;id=' . $ch->id . '">
-                <img src="' . $OUTPUT->image_url('t/edit') . '" class="iconsmall" alt="' . get_string('edit') . '" /></a>';
-                $toc .= ' <a title="' . get_string('delete') . '" href="deleteuserchapter.php?id=' . $cm->id . '&amp;chapterid=' . $ch->id .
-                    '&amp;sesskey=' . $USER->sesskey . '">
-                    <img src="' . $OUTPUT->image_url('t/delete') . '" class="iconsmall" alt="' . get_string('delete') . '" /></a>';
+                $toc .= '<a class="portafoliomauri-toc-btn" title="' . get_string('edit') . '" href="editstudent.php?cmid=' . $cm->id . '&amp;id=' . $ch->id . '">' .
+                    $OUTPUT->pix_icon('t/edit', get_string('edit'), 'moodle', array('class' => 'iconsmall portafoliomauri-toc-icon')) . '</a>';
+                $toc .= '<a class="portafoliomauri-toc-btn" title="' . get_string('delete') . '" href="deleteuserchapter.php?id=' . $cm->id . '&amp;chapterid=' . $ch->id .
+                    '&amp;sesskey=' . $USER->sesskey . '">' .
+                    $OUTPUT->pix_icon('t/delete', get_string('delete'), 'moodle', array('class' => 'iconsmall portafoliomauri-toc-icon')) . '</a>';
             }
 
             if (portafoliomauri_check_user_chapter($ch, $userid) ||
                 portafoliomauri_get_last_chapter($portafoliomauri->id, $ch->id)) {
-                $toc .= ' <a title="' . get_string('addafter', 'mod_portafoliomauri') . '" href="editstudent.php?cmid=' . $cm->id .
-                    '&amp;pagenum=' . $ch->pagenum . '&amp;subchapter=' . $ch->subchapter . '">
-                    <img src="' . $OUTPUT->image_url('add', 'mod_portafoliomauri') . '" class="iconsmall" alt="' .
-                    get_string('addafter', 'mod_portafoliomauri') . '" /></a>';
+                $toc .= '<a class="portafoliomauri-toc-btn" title="' . get_string('addafter', 'mod_portafoliomauri') . '" href="editstudent.php?cmid=' . $cm->id .
+                    '&amp;pagenum=' . $ch->pagenum . '&amp;subchapter=' . $ch->subchapter . '">' .
+                    $OUTPUT->pix_icon('t/add', get_string('addafter', 'mod_portafoliomauri'), 'moodle', array('class' => 'iconsmall portafoliomauri-toc-icon')) . '</a>';
             }
+            $toc .= '</span>';
+            $toc .= '</div>';
             $toc .= (!$ch->subchapter) ? '<ul>' : '</li>';
             $first = 0;
         }
@@ -1000,6 +1010,7 @@ function portafoliomauri_adduser_fake_block(int $userid, stdClass $portafoliomau
     }
     $bc->content .= '<br />';
 
+    $PAGE->blocks->show_only_fake_blocks(true);
     $regions = $PAGE->blocks->get_regions();
     $firstregion = reset($regions);
     $PAGE->blocks->add_fake_block($bc, $firstregion);
