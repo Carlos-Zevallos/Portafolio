@@ -25,9 +25,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026121503; // The current module version (Date: YYYYMMDDXX).
+$plugin->version   = 2026121504; // The current module version (Date: YYYYMMDDXX).
 $plugin->requires  = 2024100700; // Requires Moodle 4.5 LTS or higher.
 $plugin->supported = [405, 503]; // Supported Moodle branches (4.5 LTS through 5.3 LTS).
 $plugin->component = 'mod_portafoliomauri'; // Full name of the plugin (used for diagnostics).
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '5.1.4 (2026121503)'; // User-friendly version number.
+$plugin->release   = '5.1.5 (2026121504)'; // User-friendly version number.

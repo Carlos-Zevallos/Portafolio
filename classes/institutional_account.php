@@ -121,6 +121,39 @@ class institutional_account {
     }
 
     /**
+     * Returns prefill defaults for the institutional account form from the user's Moodle profile and site record.
+     *
+     * @param int $userid
+     * @return array{accountemail: string, accountname: string, institution: string}
+     */
+    public static function get_user_system_defaults(int $userid): array {
+        global $SITE, $USER;
+
+        $userrecord = \core_user::get_user(
+            $userid,
+            'id, email, firstname, lastname, firstnamephonetic, lastnamephonetic, middlename, alternatename, institution',
+            IGNORE_MISSING
+        );
+        if (!$userrecord && !empty($USER->id) && (int)$USER->id === $userid) {
+            $userrecord = $USER;
+        }
+
+        $email = $userrecord ? trim((string)($userrecord->email ?? '')) : '';
+        $name = $userrecord ? trim(fullname($userrecord)) : trim(fullname($USER));
+        $institution = $userrecord ? trim((string)($userrecord->institution ?? '')) : '';
+
+        if ($institution === '' && !empty($SITE->fullname)) {
+            $institution = trim(format_string($SITE->fullname, true, array('context' => \context_system::instance())));
+        }
+
+        return array(
+            'accountemail' => $email,
+            'accountname' => $name,
+            'institution' => $institution,
+        );
+    }
+
+    /**
      * Returns all institutional accounts configured by a user.
      *
      * @param int $userid

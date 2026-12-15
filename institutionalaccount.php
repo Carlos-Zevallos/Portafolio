@@ -69,7 +69,13 @@ if ($accountid && $action !== 'delete') {
     $existing->id = $cm->id;
     $mform->set_data($existing);
 } else {
-    $mform->set_data(array('id' => $cm->id, 'accountname' => fullname($USER)));
+    $defaults = institutional_account::get_user_system_defaults((int)$USER->id);
+    $mform->set_data(array(
+        'id' => $cm->id,
+        'accountemail' => $defaults['accountemail'],
+        'accountname' => $defaults['accountname'],
+        'institution' => $defaults['institution'],
+    ));
 }
 
 if ($mform->is_cancelled()) {
