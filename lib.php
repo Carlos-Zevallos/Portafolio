@@ -33,10 +33,10 @@ function portafoliomauri_get_numbering_types(): array {
     require_once(__DIR__ . '/locallib.php');
 
     return array(
-        PORTFOLIO_NUM_NONE => get_string('numbering0', 'mod_portafoliomauri'),
-        PORTFOLIO_NUM_NUMBERS => get_string('numbering1', 'mod_portafoliomauri'),
-        PORTFOLIO_NUM_BULLETS => get_string('numbering2', 'mod_portafoliomauri'),
-        PORTFOLIO_NUM_INDENTED => get_string('numbering3', 'mod_portafoliomauri'),
+        PORTAFOLIOMAURI_NUM_NONE => get_string('numbering0', 'mod_portafoliomauri'),
+        PORTAFOLIOMAURI_NUM_NUMBERS => get_string('numbering1', 'mod_portafoliomauri'),
+        PORTAFOLIOMAURI_NUM_BULLETS => get_string('numbering2', 'mod_portafoliomauri'),
+        PORTAFOLIOMAURI_NUM_INDENTED => get_string('numbering3', 'mod_portafoliomauri'),
     );
 }
 
@@ -755,12 +755,12 @@ function portafoliomauri_print_attachments(stdClass $contribution, $cm, ?string 
 
     $fs = get_file_storage();
     $output = '';
+    $items = array();
     /** @var stored_file[] $files */
     if ($files = $fs->get_area_files($context->id, 'mod_portafoliomauri', 'attachment', $contribution->id, 'timemodified', false)) {
         foreach ($files as $file) {
             $filename = $file->get_filename();
             $mimetype = $file->get_mimetype();
-            $iconimage = '<img src="' . $OUTPUT->image_url(file_mimetype_icon($mimetype)) . '" class="icon" alt="' . s($mimetype) . '" />';
             $path = moodle_url::make_pluginfile_url(
                 $file->get_contextid(),
                 $file->get_component(),
@@ -770,18 +770,21 @@ function portafoliomauri_print_attachments(stdClass $contribution, $cm, ?string 
                 $file->get_filename()
             );
 
-            if ($type === 'html') {
-                $output .= "<a href=\"$path\">$iconimage</a> ";
-                $output .= "<a href=\"$path\">" . s($filename) . '</a>';
-                $output .= '<br />';
-            } else if ($type === 'text') {
+            if ($type === 'text') {
                 $output .= "$strattachment " . s($filename) . ":\n$path\n";
             } else {
-                $output .= "<a href=\"$path\">$iconimage</a> ";
-                $output .= format_text("<a href=\"$path\">" . s($filename) . '</a>', FORMAT_HTML, array('context' => $context));
-                $output .= '<br />';
+                $items[] = array(
+                    'url' => $path->out(false),
+                    'iconurl' => $OUTPUT->image_url(file_mimetype_icon($mimetype))->out(false),
+                    'mimetype' => $mimetype,
+                    'filename' => $filename,
+                );
             }
         }
+    }
+
+    if ($type !== 'text' && !empty($items)) {
+        return $OUTPUT->render_from_template('mod_portafoliomauri/contribution_attachments', array('attachments' => $items));
     }
 
     return $output;
@@ -862,7 +865,7 @@ function portafoliomauri_get_file_info($browser, $areas, $course, $cm, $context,
  * @return bool false if file not found, does not return if found
  */
 function portafoliomauri_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = array()) {
-    global $DB, $USER;
+    global $CFG, $DB, $USER;
 
     if ($context->contextlevel != CONTEXT_MODULE) {
         return false;
@@ -878,6 +881,8 @@ function portafoliomauri_pluginfile($course, $cm, $context, $filearea, $args, $f
         return false;
     }
 
+    require_once($CFG->dirroot . '/mod/portafoliomauri/locallib.php');
+
     $chid = (int)array_shift($args);
 
     if (!$portafoliomauri = $DB->get_record('portafoliomauri', array('id' => $cm->instance))) {
@@ -892,6 +897,9 @@ function portafoliomauri_pluginfile($course, $cm, $context, $filearea, $args, $f
             if (!has_capability('mod/portafoliomauri:viewportafoliomauris', $context)) {
                 return false;
             }
+            if (!portafoliomauri_can_access_user($cm, $course, $context, (int)$chapter->userid)) {
+                return false;
+            }
         }
     }
 
@@ -903,8 +911,14 @@ function portafoliomauri_pluginfile($course, $cm, $context, $filearea, $args, $f
             return false;
         }
         if ($contribution->userid != $USER->id) {
+            if (!empty($contribution->hidden)) {
+                return false;
+            }
+            if (!portafoliomauri_can_access_user($cm, $course, $context, (int)$contribution->userid)) {
+                return false;
+            }
             $canviewothers = has_capability('mod/portafoliomauri:viewportafoliomauris', $context);
-            $isshared = !empty($contribution->shared) && !empty($portafoliomauri->peersharing) && empty($contribution->hidden);
+            $isshared = !empty($contribution->shared) && !empty($portafoliomauri->peersharing);
             if (!$canviewothers && !$isshared) {
                 return false;
             }
@@ -917,6 +931,9 @@ function portafoliomauri_pluginfile($course, $cm, $context, $filearea, $args, $f
         }
         if ($chapter->userid && $chapter->userid != $USER->id) {
             if (!has_capability('mod/portafoliomauri:viewportafoliomauris', $context)) {
+                return false;
+            }
+            if (!portafoliomauri_can_access_user($cm, $course, $context, (int)$chapter->userid)) {
                 return false;
             }
         }

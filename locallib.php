@@ -29,10 +29,10 @@ global $CFG;
 require_once(__DIR__ . '/lib.php');
 require_once($CFG->libdir . '/filelib.php');
 
-define('PORTFOLIO_NUM_NONE', '0');
-define('PORTFOLIO_NUM_NUMBERS', '1');
-define('PORTFOLIO_NUM_BULLETS', '2');
-define('PORTFOLIO_NUM_INDENTED', '3');
+define('PORTAFOLIOMAURI_NUM_NONE', '0');
+define('PORTAFOLIOMAURI_NUM_NUMBERS', '1');
+define('PORTAFOLIOMAURI_NUM_BULLETS', '2');
+define('PORTAFOLIOMAURI_NUM_INDENTED', '3');
 
 /**
  * Preload portafoliomauri chapters and fix toc structure if necessary.
@@ -82,7 +82,7 @@ function portafoliomauri_preload_chapters(stdClass $portafoliomauri): array {
             }
             $prev = $ch->id;
             if ($ch->hidden) {
-                if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                     $ch->number = 'x';
                 } else {
                     $ch->number = null;
@@ -114,7 +114,7 @@ function portafoliomauri_preload_chapters(stdClass $portafoliomauri): array {
                 $ch->hidden = 1;
             }
             if ($ch->hidden) {
-                if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                     $ch->number = 'x';
                 } else {
                     $ch->number = null;
@@ -186,7 +186,7 @@ function portafoliomauri_preload_userchapters(stdClass $portafoliomauri, ?int $u
             }
             $prev = $ch->id;
             if ($ch->hidden) {
-                if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                     $ch->number = 'x';
                 } else {
                     $ch->number = null;
@@ -217,7 +217,7 @@ function portafoliomauri_preload_userchapters(stdClass $portafoliomauri, ?int $u
                 $ch->hidden = 1;
             }
             if ($ch->hidden) {
-                if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                     $ch->number = 'x';
                 } else {
                     $ch->number = null;
@@ -253,7 +253,7 @@ function portafoliomauri_get_chapter_title(int $chid, array $chapters, stdClass 
 
     $title = trim(format_string($ch->title, true, array('context' => $context)));
     $numbers = array();
-    if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+    if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
         if (!empty($ch->parent) && !empty($chapters[$ch->parent]->number)) {
             $numbers[] = $chapters[$ch->parent]->number;
         }
@@ -393,13 +393,13 @@ function portafoliomauri_add_fakeuser_block(array $chapters, stdClass $chapter, 
 function portafoliomauri_toc_wrapper_start(stdClass $portafoliomauri): string {
     $tocid = ' id="portafoliomauri-toc" ';
     switch ($portafoliomauri->numbering) {
-        case PORTFOLIO_NUM_NONE:
+        case PORTAFOLIOMAURI_NUM_NONE:
             return '<div class="portafoliomauri_toc_none"' . $tocid . '>';
-        case PORTFOLIO_NUM_NUMBERS:
+        case PORTAFOLIOMAURI_NUM_NUMBERS:
             return '<div class="portafoliomauri_toc_numbered"' . $tocid . '>';
-        case PORTFOLIO_NUM_BULLETS:
+        case PORTAFOLIOMAURI_NUM_BULLETS:
             return '<div class="portafoliomauri_toc_bullets"' . $tocid . '>';
-        case PORTFOLIO_NUM_INDENTED:
+        case PORTAFOLIOMAURI_NUM_INDENTED:
         default:
             return '<div class="portafoliomauri_toc_indented"' . $tocid . '>';
     }
@@ -436,11 +436,11 @@ function portafoliomauri_get_toc(array $chapters, stdClass $chapter, stdClass $p
                 if (!$ch->hidden) {
                     $nch++;
                     $ns = 0;
-                    if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                    if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                         $title = "$nch $title";
                     }
                 } else {
-                    if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                    if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                         $title = "x $title";
                     }
                     $title = '<span class="dimmed_text">' . $title . '</span>';
@@ -449,11 +449,11 @@ function portafoliomauri_get_toc(array $chapters, stdClass $chapter, stdClass $p
                 $toc .= ($first) ? '<li><ul><li>' : '<li>';
                 if (!$ch->hidden) {
                     $ns++;
-                    if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                    if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                         $title = "$nch.$ns $title";
                     }
                 } else {
-                    if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                    if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                         $title = "x.x $title";
                     }
                     $title = '<span class="dimmed_text">' . $title . '</span>';
@@ -527,13 +527,13 @@ function portafoliomauri_get_toc(array $chapters, stdClass $chapter, stdClass $p
                         $li = '<li class="expanded">';
                     }
                     $toc .= ($first) ? $li : '</ul></li>' . $li;
-                    if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                    if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                         $title = "$nch $title";
                     }
                 } else {
                     $ns++;
                     $toc .= ($first) ? '<li><ul><li>' : '<li>';
-                    if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                    if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                         $title = "$nch.$ns $title";
                     }
                 }
@@ -603,11 +603,11 @@ function portafoliomauri_get_usertoc(array $chapters, stdClass $chapter, stdClas
                 if (!$ch->hidden) {
                     $nch++;
                     $ns = 0;
-                    if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                    if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                         $title = "$nch $title";
                     }
                 } else {
-                    if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                    if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                         $title = "x $title";
                     }
                     $title = '<span class="dimmed_text">' . $title . '</span>';
@@ -616,11 +616,11 @@ function portafoliomauri_get_usertoc(array $chapters, stdClass $chapter, stdClas
                 $toc .= ($first) ? '<li><ul><li>' : '<li>';
                 if (!$ch->hidden) {
                     $ns++;
-                    if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                    if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                         $title = "$nch.$ns $title";
                     }
                 } else {
-                    if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                    if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                         $title = "x.x $title";
                     }
                     $title = '<span class="dimmed_text">' . $title . '</span>';
@@ -690,13 +690,13 @@ function portafoliomauri_get_usertoc(array $chapters, stdClass $chapter, stdClas
                     $ns = 0;
                     $li = ($ch->id == $opench || empty($portafoliomauri->collapsesubchapters)) ? '<li class="expanded">' : '<li>';
                     $toc .= ($first) ? $li : '</ul></li>' . $li;
-                    if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                    if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                         $title = "$nch $title";
                     }
                 } else {
                     $ns++;
                     $toc .= ($first) ? '<li><ul><li>' : '<li>';
-                    if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                    if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                         $title = "$nch.$ns $title";
                     }
                 }
@@ -758,13 +758,13 @@ function portafoliomauri_get_userviewtoc(array $chapters, stdClass $chapter, std
                 $ns = 0;
                 $li = ($ch->id == $opench || empty($portafoliomauri->collapsesubchapters)) ? '<li class="expanded">' : '<li>';
                 $toc .= ($first) ? $li : '</ul></li>' . $li;
-                if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                     $title = "$nch $title";
                 }
             } else {
                 $li = ($ch->id == $opench || empty($portafoliomauri->collapsesubchapters)) ? '<li class="expanded">' : '<li>';
                 $toc .= ($first) ? $li : '</ul></li>' . $li;
-                if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                     $title = "x $title";
                 }
                 $title = '<span class="dimmed_text">' . $title . '</span>';
@@ -773,11 +773,11 @@ function portafoliomauri_get_userviewtoc(array $chapters, stdClass $chapter, std
             $toc .= ($first) ? '<li><ul><li>' : '<li>';
             if (!$ch->hidden) {
                 $ns++;
-                if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                     $title = "$nch.$ns $title";
                 }
             } else {
-                if ($portafoliomauri->numbering == PORTFOLIO_NUM_NUMBERS) {
+                if ($portafoliomauri->numbering == PORTAFOLIOMAURI_NUM_NUMBERS) {
                     $title = "x.x $title";
                 }
                 $title = '<span class="dimmed_text">' . $title . '</span>';
@@ -992,7 +992,7 @@ function portafoliomauri_adduser_fake_block(int $userid, stdClass $portafoliomau
 
     $bc->content .= '<br />';
     if ($hasgrade) {
-        $bc->content .= '<strong>' . get_string('grade') . '</strong>';
+        $bc->content .= '<strong>' . get_string('grade', 'grades') . '</strong>';
         $bc->content .= '<br />';
         $bc->content .= ($userfinalgrade->str_grade ?? $userfinalgrade->grade) . '  ';
     }
@@ -1036,6 +1036,8 @@ function portafoliomauri_quick_update_grades_and_feedback(
     global $USER, $DB;
 
     $context = context_module::instance($cmid);
+    $cm = get_coursemodule_from_id('portafoliomauri', $cmid, 0, false, MUST_EXIST);
+    $course = $DB->get_record('course', array('id' => $cm->course), '*', MUST_EXIST);
     $portafoliomauri = $DB->get_record('portafoliomauri', array('id' => $portafoliomauriid), '*', MUST_EXIST);
     $allusers = get_users_by_capability(
         $context,
@@ -1053,6 +1055,9 @@ function portafoliomauri_quick_update_grades_and_feedback(
     $grades = array();
     foreach ($allusers as $puser) {
         $uid = (int)$puser->id;
+        if (!portafoliomauri_can_access_user($cm, $course, $context, $uid)) {
+            continue;
+        }
         $hasgrade = array_key_exists($uid, $gradesmenu);
         $hasfeedback = array_key_exists($uid, $feedbackmenu);
         if (!$hasgrade && !$hasfeedback) {
@@ -1357,6 +1362,126 @@ class portafoliomauri_file_info extends file_info {
 }
 
 /**
+ * Checks whether the current user is allowed to access or grade the target user under Separate Groups.
+ *
+ * @param stdClass|cm_info $cm
+ * @param stdClass $course
+ * @param context_module $context
+ * @param int $targetuserid
+ * @return bool
+ */
+function portafoliomauri_can_access_user($cm, stdClass $course, context_module $context, int $targetuserid): bool {
+    global $USER;
+
+    if ($targetuserid === (int)$USER->id) {
+        return true;
+    }
+
+    $groupmode = groups_get_activity_groupmode($cm, $course);
+    if ($groupmode != SEPARATEGROUPS || has_capability('moodle/site:accessallgroups', $context)) {
+        return true;
+    }
+
+    $groupingid = !empty($cm->groupingid) ? (int)$cm->groupingid : 0;
+    $allowedgroups = groups_get_all_groups($course->id, $USER->id, $groupingid);
+    if (empty($allowedgroups)) {
+        return false;
+    }
+    $targetgroups = groups_get_all_groups($course->id, $targetuserid, $groupingid);
+    if (empty($targetgroups)) {
+        return false;
+    }
+    return !empty(array_intersect(array_keys($allowedgroups), array_keys($targetgroups)));
+}
+
+/**
+ * Enforces separate groups access control when a user views, exports, or grades another user's portfolio.
+ *
+ * @param stdClass|cm_info $cm
+ * @param stdClass $course
+ * @param context_module $context
+ * @param int $targetuserid
+ * @return void
+ */
+function portafoliomauri_require_group_access($cm, stdClass $course, context_module $context, int $targetuserid): void {
+    if (!portafoliomauri_can_access_user($cm, $course, $context, $targetuserid)) {
+        throw new moodle_exception('notingroup');
+    }
+}
+
+/**
+ * Renders chapter previous/next/exit navigation via Mustache template.
+ *
+ * @param moodle_url|null $prevurl
+ * @param moodle_url|null $nexturl
+ * @param moodle_url|string $exiturl
+ * @param string $navclass 'navtop' or 'navbottom'
+ * @return string
+ */
+function portafoliomauri_render_chapter_nav(
+    ?moodle_url $prevurl,
+    ?moodle_url $nexturl,
+    $exiturl,
+    string $navclass = 'navtop'
+): string {
+    global $OUTPUT;
+
+    $data = array(
+        'navclass' => $navclass,
+        'hasprev' => $prevurl !== null,
+        'prevurl' => $prevurl ? $prevurl->out(false) : '',
+        'prevtitle' => get_string('navprev', 'mod_portafoliomauri'),
+        'previcon' => $OUTPUT->image_url('nav_prev', 'mod_portafoliomauri')->out(false),
+        'prevdisicon' => $OUTPUT->image_url('nav_prev_dis', 'mod_portafoliomauri')->out(false),
+        'hasnext' => $nexturl !== null,
+        'nexturl' => $nexturl ? $nexturl->out(false) : '',
+        'nexttitle' => get_string('navnext', 'mod_portafoliomauri'),
+        'nexticon' => $OUTPUT->image_url('nav_next', 'mod_portafoliomauri')->out(false),
+        'exiturl' => ($exiturl instanceof moodle_url) ? $exiturl->out(false) : (string)$exiturl,
+        'exittitle' => get_string('navexit', 'mod_portafoliomauri'),
+        'exiticon' => $OUTPUT->image_url('nav_exit', 'mod_portafoliomauri')->out(false),
+    );
+
+    return $OUTPUT->render_from_template('mod_portafoliomauri/chapter_nav', $data);
+}
+
+/**
+ * Renders the chapter heading via Mustache template.
+ *
+ * @param stdClass $chapter
+ * @param array $chapters
+ * @param stdClass $portafoliomauri
+ * @param context $context
+ * @return string
+ */
+function portafoliomauri_render_chapter_header(
+    stdClass $chapter,
+    array $chapters,
+    stdClass $portafoliomauri,
+    context $context
+): string {
+    global $OUTPUT;
+
+    if (!$chapter->subchapter) {
+        $data = array(
+            'hidden' => !empty($chapter->hidden),
+            'title' => portafoliomauri_get_chapter_title($chapter->id, $chapters, $portafoliomauri, $context),
+            'hasparent' => false,
+            'subtitle' => '',
+        );
+    } else {
+        $data = array(
+            'hidden' => !empty($chapter->hidden),
+            'title' => portafoliomauri_get_chapter_title((int)$chapters[$chapter->id]->parent, $chapters, $portafoliomauri, $context),
+            'hasparent' => true,
+            'subtitle' => portafoliomauri_get_chapter_title($chapter->id, $chapters, $portafoliomauri, $context),
+        );
+    }
+
+    return $OUTPUT->render_from_template('mod_portafoliomauri/chapter_header', $data);
+}
+
+/**
  * Render an institutional account & Moodle Portfolios status banner for teachers.
  *
  * @param int $cmid
@@ -1619,8 +1744,14 @@ if (class_exists('portfolio_module_caller_base')) {
             }
             $this->course = $DB->get_record('course', array('id' => $this->cm->course), '*', MUST_EXIST);
             $this->portafoliomauri = $DB->get_record('portafoliomauri', array('id' => $this->cm->instance), '*', MUST_EXIST);
+            $context = context_module::instance($this->cm->id);
 
             if (!empty($this->bulk)) {
+                $groupid = (int)$this->groupid;
+                if ($groupid && groups_get_activity_groupmode($this->cm, $this->course) == SEPARATEGROUPS &&
+                    !has_capability('moodle/site:accessallgroups', $context) && !groups_is_member($groupid, $USER->id)) {
+                    throw new portfolio_caller_exception('notingroup', 'error');
+                }
                 $students = get_users_by_capability(
                     $context,
                     'mod/portafoliomauri:submitportfolio',
@@ -1628,11 +1759,14 @@ if (class_exists('portfolio_module_caller_base')) {
                     'u.lastname ASC, u.firstname ASC',
                     '',
                     '',
-                    (int)$this->groupid,
+                    $groupid,
                     '',
                     false,
                     true
                 );
+                $students = array_filter($students, function($student) use ($context) {
+                    return portafoliomauri_can_access_user($this->cm, $this->course, $context, (int)$student->id);
+                });
                 $this->bulkstudentcount = count($students);
                 $this->supportedformats = self::base_supported_formats();
                 return;
@@ -1641,8 +1775,6 @@ if (class_exists('portfolio_module_caller_base')) {
             $targetuserid = !empty($this->userid) ? (int)$this->userid : (int)$USER->id;
             $this->userid = $targetuserid;
             $this->targetuser = $DB->get_record('user', array('id' => $targetuserid), '*', MUST_EXIST);
-
-            $context = context_module::instance($this->cm->id);
             $fs = get_file_storage();
             $this->exportfiles = array();
             $this->contributions = array();
@@ -1739,6 +1871,9 @@ if (class_exists('portfolio_module_caller_base')) {
             }
             if ($this->bulk || $this->userid !== (int)$USER->id) {
                 if (!has_capability('mod/portafoliomauri:viewportafoliomauris', $context)) {
+                    return false;
+                }
+                if (!$this->bulk && !portafoliomauri_can_access_user($this->cm, $this->course, $context, (int)$this->userid)) {
                     return false;
                 }
                 if (!empty(get_config('portafoliomauri', 'requireinstitutional')) &&

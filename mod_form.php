@@ -65,7 +65,7 @@ class mod_portafoliomauri_mod_form extends moodleform_mod {
         }
         $mform->addElement('select', 'numbering', get_string('numbering', 'portafoliomauri'), $options);
         $mform->addHelpButton('numbering', 'numbering', 'mod_portafoliomauri');
-        $mform->setDefault('numbering', $config->numbering ?? PORTFOLIO_NUM_NUMBERS);
+        $mform->setDefault('numbering', $config->numbering ?? PORTAFOLIOMAURI_NUM_NUMBERS);
 
         $mform->addElement('checkbox', 'printing', get_string('printing', 'portafoliomauri'));
         $mform->addHelpButton('printing', 'printing', 'mod_portafoliomauri');

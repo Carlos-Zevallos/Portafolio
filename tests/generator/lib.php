@@ -58,7 +58,7 @@ class mod_portafoliomauri_generator extends testing_module_generator {
             $record->grade = 100;
         }
         if (!isset($record->numbering)) {
-            $record->numbering = PORTFOLIO_NUM_NUMBERS;
+            $record->numbering = PORTAFOLIOMAURI_NUM_NUMBERS;
         }
         if (!isset($record->customtitles)) {
             $record->customtitles = 0;

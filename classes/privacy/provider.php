@@ -317,6 +317,7 @@ class provider implements
             }
 
             // Export user contributions, files, and comments.
+            $exportedcommentitems = array();
             $contributions = $DB->get_records('portafoliomauri_contribs', array(
                 'portafoliomauriid' => $cm->instance,
                 'userid' => $userid,
@@ -349,6 +350,37 @@ class provider implements
                     $contrib->id,
                     $subcontext,
                     false
+                );
+                $exportedcommentitems[(int)$contrib->id] = true;
+            }
+
+            // Export comments authored by this user on other users' portfolio contributions.
+            $authoredcommentitems = $DB->get_fieldset_sql(
+                "SELECT DISTINCT itemid
+                   FROM {comments}
+                  WHERE contextid = :contextid
+                    AND component = :component
+                    AND commentarea = :commentarea
+                    AND userid = :userid",
+                array(
+                    'contextid' => $context->id,
+                    'component' => 'mod_portafoliomauri',
+                    'commentarea' => 'portafoliomauri_contribution',
+                    'userid' => $userid,
+                )
+            );
+            foreach ($authoredcommentitems as $commenteditemid) {
+                $commenteditemid = (int)$commenteditemid;
+                if (isset($exportedcommentitems[$commenteditemid])) {
+                    continue;
+                }
+                \core_comment\privacy\provider::export_comments(
+                    $context,
+                    'mod_portafoliomauri',
+                    'portafoliomauri_contribution',
+                    $commenteditemid,
+                    array(get_string('contributions', 'mod_portafoliomauri'), $commenteditemid),
+                    true
                 );
             }
 

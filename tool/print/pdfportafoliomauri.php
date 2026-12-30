@@ -47,6 +47,7 @@ $targetuserid = $userid ? $userid : (int)$USER->id;
 $institutionalaccount = null;
 if ($targetuserid !== (int)$USER->id) {
     require_capability('mod/portafoliomauri:viewportafoliomauris', $context);
+    portafoliomauri_require_group_access($cm, $course, $context, $targetuserid);
     $institutionalaccount = \mod_portafoliomauri\institutional_account::enforce_if_required((int)$USER->id, $cm->id, true);
 } else {
     $institutionalaccount = \mod_portafoliomauri\institutional_account::get_default_account((int)$USER->id);
@@ -129,7 +130,8 @@ $pdf->Ln(20);
 $pdf->SetFont('helvetica', '', 8);
 
 $intro = file_rewrite_pluginfile_urls((string)$portafoliomauri->intro, 'pluginfile.php', $context->id, 'mod_portafoliomauri', 'intro', '');
-$intro = pdfportafoliomauri_fix_image_links($intro);
+$intro = format_text($intro, $portafoliomauri->introformat, array('noclean' => true, 'context' => $context));
+$intro = pdfportafoliomauri_fix_image_links($intro, $context, $portafoliomauri, $targetuserid);
 $pdf->writeHTML($intro);
 
 $pdf->Ln(5);
@@ -177,7 +179,8 @@ foreach ($chapters as $ch) {
     $content = str_replace($link2, '#top', $content);
 
     $content = file_rewrite_pluginfile_urls($content, 'pluginfile.php', $context->id, 'mod_portafoliomauri', 'chapter', $ch->id);
-    $content = pdfportafoliomauri_fix_image_links($content);
+    $content = format_text($content, $chapter->contentformat, array('noclean' => empty($chapter->userid), 'context' => $context));
+    $content = pdfportafoliomauri_fix_image_links($content, $context, $portafoliomauri, $targetuserid);
     $pdf->writeHTML($content);
 
     $contriblist = portafoliomauri_get_user_contributions($chapter->id, $chapter->portafoliomauriid, $targetuserid);
@@ -212,7 +215,8 @@ foreach ($chapters as $ch) {
                 'contribution',
                 $contrib->id
             );
-            $contribtext = pdfportafoliomauri_fix_image_links($contribtext);
+            $contribtext = format_text($contribtext, $contrib->contentformat, array('context' => $context));
+            $contribtext = pdfportafoliomauri_fix_image_links($contribtext, $context, $portafoliomauri, $targetuserid);
             $pdf->writeHTML($contribtext);
         }
     }

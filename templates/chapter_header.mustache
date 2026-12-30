@@ -1,0 +1,8 @@
+{{!
+    @template mod_portafoliomauri/chapter_header
+
+    Renders chapter and optional parent chapter headings.
+}}
+<p class="portafoliomauri_chapter_title{{#hidden}} dimmed_text{{/hidden}}">
+    {{title}}{{#hasparent}}<br />{{subtitle}}{{/hasparent}}
+</p>

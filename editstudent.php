@@ -65,7 +65,7 @@ if (!$allowuser) {
     }
     $chapter->cmid = $cm->id;
 
-    $options = array('noclean' => true, 'subdirs' => true, 'maxfiles' => -1, 'maxbytes' => 0, 'context' => $context);
+    $options = array('noclean' => false, 'subdirs' => true, 'maxfiles' => -1, 'maxbytes' => 0, 'context' => $context);
     $chapter = file_prepare_standard_editor($chapter, 'content', $options, $context, 'mod_portafoliomauri', 'chapter', $chapter->id);
 
     $mform = new portafoliomauri_chapter_editstudent_form(null, array('chapter' => $chapter, 'options' => $options));

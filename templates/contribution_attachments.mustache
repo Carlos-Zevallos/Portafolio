@@ -1,0 +1,13 @@
+{{!
+    @template mod_portafoliomauri/contribution_attachments
+
+    Renders file attachments for a student portfolio contribution.
+}}
+<div class="portafoliomauri-attachments">
+{{#attachments}}
+    <div class="portafoliomauri-attachment-item">
+        <a href="{{url}}"><img src="{{iconurl}}" class="icon" alt="{{mimetype}}" /></a>
+        <a href="{{url}}">{{filename}}</a>
+    </div>
+{{/attachments}}
+</div>

@@ -1,0 +1,25 @@
+{{!
+    @template mod_portafoliomauri/chapter_nav
+
+    Renders previous/next/exit chapter navigation arrows.
+}}
+<div class="{{navclass}}">
+{{#hasprev}}
+    <a title="{{prevtitle}}" href="{{prevurl}}">
+        <img src="{{previcon}}" class="bigicon" alt="{{prevtitle}}" />
+    </a>
+{{/hasprev}}
+{{^hasprev}}
+    <img src="{{prevdisicon}}" class="bigicon" alt="" />
+{{/hasprev}}
+{{#hasnext}}
+    <a title="{{nexttitle}}" href="{{nexturl}}">
+        <img src="{{nexticon}}" class="bigicon" alt="{{nexttitle}}" />
+    </a>
+{{/hasnext}}
+{{^hasnext}}
+    <a title="{{exittitle}}" href="{{exiturl}}">
+        <img src="{{exiticon}}" class="bigicon" alt="{{exittitle}}" />
+    </a>
+{{/hasnext}}
+</div>

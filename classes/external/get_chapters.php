@@ -68,6 +68,7 @@ class get_chapters extends external_api {
         $targetuserid = $params['userid'] ? (int)$params['userid'] : (int)$USER->id;
         if ($targetuserid !== (int)$USER->id) {
             require_capability('mod/portafoliomauri:viewportafoliomauris', $context);
+            portafoliomauri_require_group_access($cm, $course, $context, $targetuserid);
         }
 
         $viewhidden = has_capability('mod/portafoliomauri:viewhiddenchapters', $context);

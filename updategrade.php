@@ -42,6 +42,7 @@ require_login($course, false, $cm);
 
 $context = context_module::instance($cm->id);
 require_capability('mod/portafoliomauri:gradeportafoliomauris', $context);
+portafoliomauri_require_group_access($cm, $course, $context, (int)$userid);
 
 $user = $DB->get_record('user', array('id' => $userid), '*', MUST_EXIST);
 

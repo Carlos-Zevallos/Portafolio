@@ -57,7 +57,7 @@ if ($ADMIN->fulltree) {
         'portafoliomauri/numbering',
         get_string('numbering', 'mod_portafoliomauri'),
         '',
-        PORTFOLIO_NUM_NUMBERS,
+        PORTAFOLIOMAURI_NUM_NUMBERS,
         $options
     ));
 

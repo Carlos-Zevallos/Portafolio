@@ -57,6 +57,7 @@ class grade_submission extends external_api {
         global $DB, $CFG, $USER;
 
         require_once($CFG->dirroot . '/mod/portafoliomauri/lib.php');
+        require_once($CFG->dirroot . '/mod/portafoliomauri/locallib.php');
         require_once($CFG->libdir . '/gradelib.php');
 
         $params = self::validate_parameters(self::execute_parameters(), array(
@@ -73,6 +74,7 @@ class grade_submission extends external_api {
         $context = \context_module::instance($cm->id);
         self::validate_context($context);
         require_capability('mod/portafoliomauri:gradeportafoliomauris', $context);
+        portafoliomauri_require_group_access($cm, $course, $context, (int)$params['userid']);
 
         $DB->get_record('user', array('id' => $params['userid'], 'deleted' => 0), 'id', MUST_EXIST);
 

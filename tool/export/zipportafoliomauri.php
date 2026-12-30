@@ -78,6 +78,7 @@ $targetuserid = $userid ? $userid : (int)$USER->id;
 $institutionalaccount = null;
 if ($targetuserid !== (int)$USER->id) {
     require_capability('mod/portafoliomauri:viewportafoliomauris', $context);
+    portafoliomauri_require_group_access($cm, $course, $context, $targetuserid);
     $institutionalaccount = \mod_portafoliomauri\institutional_account::enforce_if_required((int)$USER->id, $cm->id, true);
 } else {
     $institutionalaccount = \mod_portafoliomauri\institutional_account::get_default_account((int)$USER->id);

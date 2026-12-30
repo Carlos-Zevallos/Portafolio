@@ -46,6 +46,7 @@ $targetuserid = $userid ? $userid : (int)$USER->id;
 $institutionalaccount = null;
 if ($targetuserid !== (int)$USER->id) {
     require_capability('mod/portafoliomauri:viewportafoliomauris', $context);
+    portafoliomauri_require_group_access($cm, $course, $context, $targetuserid);
     $institutionalaccount = \mod_portafoliomauri\institutional_account::enforce_if_required((int)$USER->id, $cm->id, true);
 } else {
     $institutionalaccount = \mod_portafoliomauri\institutional_account::get_default_account((int)$USER->id);
@@ -114,7 +115,7 @@ if ($chapter) {
     }
 
     $chaptertext = file_rewrite_pluginfile_urls($chapter->content, 'pluginfile.php', $context->id, 'mod_portafoliomauri', 'chapter', $chapter->id);
-    echo format_text($chaptertext, $chapter->contentformat, array('noclean' => true, 'context' => $context));
+    echo format_text($chaptertext, $chapter->contentformat, array('noclean' => empty($chapter->userid), 'context' => $context));
     $contriblist = portafoliomauri_get_user_contributions($chapter->id, $chapter->portafoliomauriid, $targetuserid);
     if ($contriblist) {
         foreach ($contriblist as $contrib) {
@@ -136,7 +137,7 @@ if ($chapter) {
                 'contribution',
                 $contrib->id
             );
-            echo format_text($contribtext, $contrib->contentformat, array('noclean' => true, 'context' => $context));
+            echo format_text($contribtext, $contrib->contentformat, array('context' => $context));
             echo '<br /><br />';
         }
     }
@@ -216,7 +217,7 @@ if ($chapter) {
         $content = str_replace($link1, '#ch', $chapter->content);
         $content = str_replace($link2, '#top', $content);
         $content = file_rewrite_pluginfile_urls($content, 'pluginfile.php', $context->id, 'mod_portafoliomauri', 'chapter', $ch->id);
-        echo format_text($content, $chapter->contentformat, array('noclean' => true, 'context' => $context));
+        echo format_text($content, $chapter->contentformat, array('noclean' => empty($chapter->userid), 'context' => $context));
 
         $contriblist = portafoliomauri_get_user_contributions($chapter->id, $chapter->portafoliomauriid, $targetuserid);
         if ($contriblist) {
@@ -240,7 +241,7 @@ if ($chapter) {
                     'contribution',
                     $contrib->id
                 );
-                echo format_text($contribtext, $contrib->contentformat, array('noclean' => true, 'context' => $context));
+                echo format_text($contribtext, $contrib->contentformat, array('context' => $context));
                 echo '<br /><br />';
             }
         }

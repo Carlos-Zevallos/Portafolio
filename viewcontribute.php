@@ -50,6 +50,7 @@ require_course_login($course, true, $cm);
 $context = context_module::instance($cm->id);
 require_capability('mod/portafoliomauri:view', $context);
 require_capability('mod/portafoliomauri:viewportafoliomauris', $context);
+portafoliomauri_require_group_access($cm, $course, $context, (int)$userid);
 
 $viewhidden = has_capability('mod/portafoliomauri:viewhiddenchapters', $context);
 $edit = 0;
@@ -112,32 +113,16 @@ foreach ($chapters as $ch) {
     $last = $ch->id;
 }
 
-$chnavigation = '';
-if ($previd) {
-    $chnavigation .= '<a title="' . get_string('navprev', 'portafoliomauri') . '" href="viewcontribute.php?id=' . $cm->id .
-        '&amp;chapterid=' . $previd . '&amp;userid=' . $userid . '">
-        <img src="' . $OUTPUT->image_url('nav_prev', 'mod_portafoliomauri') . '" class="bigicon" alt="' .
-        get_string('navprev', 'portafoliomauri') . '"/></a>';
-} else {
-    $chnavigation .= '<img src="' . $OUTPUT->image_url('nav_prev_dis', 'mod_portafoliomauri') . '" class="bigicon" alt="" />';
-}
-if ($nextid) {
-    $chnavigation .= '<a title="' . get_string('navnext', 'portafoliomauri') . '" href="viewcontribute.php?id=' . $cm->id .
-        '&amp;chapterid=' . $nextid . '&amp;userid=' . $userid . '">
-        <img src="' . $OUTPUT->image_url('nav_next', 'mod_portafoliomauri') . '" class="bigicon" alt="' .
-        get_string('navnext', 'portafoliomauri') . '" /></a>';
-} else {
-    if ($course->id == $SITE->id) {
-        $returnurl = "$CFG->wwwroot/";
-    } else {
-        $returnurl = "$CFG->wwwroot/mod/portafoliomauri/submissions.php?id=$cm->id";
-    }
-    $chnavigation .= '<a title="' . get_string('navexit', 'portafoliomauri') . '" href="' . $returnurl . '">
-    <img src="' . $OUTPUT->image_url('nav_exit', 'mod_portafoliomauri') . '" class="bigicon" alt="' .
-        get_string('navexit', 'portafoliomauri') . '" /></a>';
-
+$prevurl = $previd ? new moodle_url('/mod/portafoliomauri/viewcontribute.php', array('id' => $cm->id, 'chapterid' => $previd, 'userid' => $userid)) : null;
+$nexturl = $nextid ? new moodle_url('/mod/portafoliomauri/viewcontribute.php', array('id' => $cm->id, 'chapterid' => $nextid, 'userid' => $userid)) : null;
+if (!$nextid) {
     $completion = new completion_info($course);
     $completion->set_module_viewed($cm);
+}
+if ($course->id == $SITE->id) {
+    $returnurl = new moodle_url('/');
+} else {
+    $returnurl = new moodle_url('/mod/portafoliomauri/submissions.php', array('id' => $cm->id));
 }
 
 $realuser = $DB->get_record('user', array('id' => $userid), '*', MUST_EXIST);
@@ -172,24 +157,16 @@ if ($portfoliobtn !== '') {
 }
 echo html_writer::div($extralinks, 'mod_portafoliomauri-extralinks');
 
-echo '<div class="navtop">' . $chnavigation . '</div>';
+echo portafoliomauri_render_chapter_nav($prevurl, $nexturl, $returnurl, 'navtop');
 
 echo $OUTPUT->box_start('generalbox portafoliomauri_content');
 if (!$portafoliomauri->customtitles) {
-    $hidden = $chapter->hidden ? 'dimmed_text' : '';
-    if (!$chapter->subchapter) {
-        $currtitle = portafoliomauri_get_chapter_title($chapter->id, $chapters, $portafoliomauri, $context);
-        echo '<p class="portafoliomauri_chapter_title ' . $hidden . '">' . $currtitle . '</p>';
-    } else {
-        $currtitle = portafoliomauri_get_chapter_title((int)$chapters[$chapter->id]->parent, $chapters, $portafoliomauri, $context);
-        $currsubtitle = portafoliomauri_get_chapter_title($chapter->id, $chapters, $portafoliomauri, $context);
-        echo '<p class="portafoliomauri_chapter_title ' . $hidden . '">' . $currtitle . '<br />' . $currsubtitle . '</p>';
-    }
+    echo portafoliomauri_render_chapter_header($chapter, $chapters, $portafoliomauri, $context);
 }
 
 $contriblist = portafoliomauri_get_user_contributions($chapter->id, $chapter->portafoliomauriid, $userid);
 $chaptertext = file_rewrite_pluginfile_urls($chapter->content, 'pluginfile.php', $context->id, 'mod_portafoliomauri', 'chapter', $chapter->id);
-echo format_text($chaptertext, $chapter->contentformat, array('noclean' => true, 'context' => $context));
+echo format_text($chaptertext, $chapter->contentformat, array('noclean' => empty($chapter->userid), 'context' => $context));
 
 $dateformat = !empty($portafoliomauri->timeofday) ? get_string('strftimedatetime', 'langconfig') : get_string('strftimedatefullshort', 'langconfig');
 
@@ -244,15 +221,13 @@ if ($contriblist) {
                 $contrib->id
             );
             $cout .= html_writer::div(
-                format_text($contribtext, $contrib->contentformat, array('noclean' => true, 'context' => $context)),
+                format_text($contribtext, $contrib->contentformat, array('context' => $context)),
                 'portafoliomauri-contrib-text'
             );
 
             $files = portafoliomauri_print_attachments($contrib, $cm, null, 'right');
             if ($files) {
-                $cout .= "<table border=\"0\" width=\"100%\" align=\"right\"><tr><td align=\"right\" nowrap=\"nowrap\">\n";
-                $cout .= $files;
-                $cout .= "</td></tr></table>\n<br />";
+                $cout .= html_writer::div($files, 'text-right text-end portafoliomauri-contrib-files');
             }
 
             $commentopts->itemid = $contrib->id;
@@ -293,7 +268,6 @@ if ($contriblist) {
 }
 
 echo $OUTPUT->box_end();
-echo '<br />';
-echo '<div class="navbottom">' . $chnavigation . '</div>';
+echo portafoliomauri_render_chapter_nav($prevurl, $nexturl, $returnurl, 'navbottom');
 
 echo $OUTPUT->footer();

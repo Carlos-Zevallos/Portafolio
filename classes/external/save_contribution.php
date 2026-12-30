@@ -139,7 +139,7 @@ class save_contribution extends external_api {
         }
 
         if (!empty($params['contentdraftitemid'])) {
-            $editoroptions = array('noclean' => true, 'subdirs' => true, 'maxfiles' => -1, 'maxbytes' => 0, 'context' => $context);
+            $editoroptions = array('noclean' => false, 'subdirs' => true, 'maxfiles' => -1, 'maxbytes' => 0, 'context' => $context);
             $record->content = file_save_draft_area_files(
                 $params['contentdraftitemid'],
                 $context->id,

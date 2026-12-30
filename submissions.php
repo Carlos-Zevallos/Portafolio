@@ -152,6 +152,9 @@ $allusers = get_users_by_capability(
     false,
     true
 );
+$allusers = array_filter($allusers, function($u) use ($cm, $course, $context) {
+    return portafoliomauri_can_access_user($cm, $course, $context, (int)$u->id);
+});
 
 $extrafields = \core_user\fields::get_identity_fields($context);
 $tablecolumns = array_merge(
@@ -168,9 +171,9 @@ $tableheaders = array_merge(
     array('', get_string('fullnameuser')),
     $extrafieldnames,
     array(
-        get_string('lastupdated', 'portafoliomauri'),
-        get_string('viewportafoliomauri', 'portafoliomauri'),
-        get_string('grade'),
+        get_string('lastupdated', 'mod_portafoliomauri'),
+        get_string('viewportafoliomauri', 'mod_portafoliomauri'),
+        get_string('grade', 'grades'),
         get_string('feedback'),
     )
 );
@@ -268,7 +271,7 @@ if (!empty($allusers)) {
     $strview = get_string('view');
     $strnotstarted = get_string('notstarted', 'mod_portafoliomauri');
     $strprivate = get_string('private', 'mod_portafoliomauri');
-    $strgrade = get_string('grade');
+    $strgrade = get_string('grade', 'grades');
 
     foreach ($pusers as $puser) {
         $picture = $OUTPUT->user_picture($puser);

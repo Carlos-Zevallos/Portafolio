@@ -46,16 +46,16 @@ function portafoliomauritool_print_get_toc($chapters, $portafoliomauri, $cm) {
     $toc = ''; // Representation of toc (HTML).
 
     switch ($portafoliomauri->numbering) {
-        case PORTFOLIO_NUM_NONE:
+        case PORTAFOLIOMAURI_NUM_NONE:
             $toc .= '<div class="portafoliomauri_toc_none">';
             break;
-        case PORTFOLIO_NUM_NUMBERS:
+        case PORTAFOLIOMAURI_NUM_NUMBERS:
             $toc .= '<div class="portafoliomauri_toc_numbered">';
             break;
-        case PORTFOLIO_NUM_BULLETS:
+        case PORTAFOLIOMAURI_NUM_BULLETS:
             $toc .= '<div class="portafoliomauri_toc_bullets">';
             break;
-        case PORTFOLIO_NUM_INDENTED:
+        case PORTAFOLIOMAURI_NUM_INDENTED:
             $toc .= '<div class="portafoliomauri_toc_indented">';
             break;
     }

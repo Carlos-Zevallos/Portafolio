@@ -83,6 +83,9 @@ class get_contributions extends external_api {
         if ($targetuserid !== (int)$USER->id && !$canviewothers) {
             require_capability('mod/portafoliomauri:viewportafoliomauris', $context);
         }
+        if ($targetuserid !== (int)$USER->id) {
+            portafoliomauri_require_group_access($cm, $course, $context, $targetuserid);
+        }
 
         if ($chapter->userid && $chapter->userid != $targetuserid && !$canviewothers) {
             throw new \moodle_exception('notyourchapter', 'mod_portafoliomauri');

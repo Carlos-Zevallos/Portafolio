@@ -75,7 +75,7 @@ class mod_portafoliomauri_grading_form extends moodleform {
         $mform->addElement('header', 'Grades', get_string('grades', 'grades'));
 
         $grademenu = make_grades_menu($this->_customdata['gradesetting']);
-        $mform->addElement('select', 'xgrade', get_string('grade') . ':', $grademenu);
+        $mform->addElement('select', 'xgrade', get_string('grade', 'grades') . ':', $grademenu);
         $mform->setType('xgrade', PARAM_INT);
 
         $course = $this->_customdata['course'];

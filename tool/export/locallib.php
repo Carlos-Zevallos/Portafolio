@@ -91,16 +91,16 @@ function portafoliomauritool_export_get_toc(array $chapters, stdClass $portafoli
     $toc = '';
 
     switch ($portafoliomauri->numbering) {
-        case PORTFOLIO_NUM_NONE:
+        case PORTAFOLIOMAURI_NUM_NONE:
             $toc .= '<div class="portafoliomauri_toc_none">';
             break;
-        case PORTFOLIO_NUM_NUMBERS:
+        case PORTAFOLIOMAURI_NUM_NUMBERS:
             $toc .= '<div class="portafoliomauri_toc_numbered">';
             break;
-        case PORTFOLIO_NUM_BULLETS:
+        case PORTAFOLIOMAURI_NUM_BULLETS:
             $toc .= '<div class="portafoliomauri_toc_bullets">';
             break;
-        case PORTFOLIO_NUM_INDENTED:
+        case PORTAFOLIOMAURI_NUM_INDENTED:
         default:
             $toc .= '<div class="portafoliomauri_toc_indented">';
             break;
@@ -191,7 +191,7 @@ function portafoliomauritool_export_add_contribution(
     portafoliomauritool_export_add_filearea_to_zip($zip, $context->id, 'contribution', $contrib->id, $prefix);
     $contribtext = str_replace('@@PLUGINFILE@@', 'contribution', $contribtext);
     $output .= "<div class='portafoliomauri_contribution_content'>" .
-        format_text($contribtext, $contrib->contentformat, array('noclean' => true, 'context' => $context)) . "</div>";
+        format_text($contribtext, $contrib->contentformat, array('context' => $context)) . "</div>";
 
     $output .= "<div class='portafoliomauri_contribution_attachments'>";
     $output .= portafoliomauritool_export_add_filearea_to_zip($zip, $context->id, 'attachment', $contrib->id, $prefix);
@@ -272,7 +272,7 @@ function portafoliomauritool_export_populate_student_zip(
 
         portafoliomauritool_export_add_filearea_to_zip($zipfile, $context->id, 'chapter', $ch->id, $prefix);
         $content = str_replace('@@PLUGINFILE@@', 'chapter', $content);
-        $output .= format_text($content, $chapter->contentformat, array('noclean' => true, 'context' => $context));
+        $output .= format_text($content, $chapter->contentformat, array('noclean' => empty($chapter->userid), 'context' => $context));
 
         $contriblist = portafoliomauri_get_user_contributions($chapter->id, $chapter->portafoliomauriid, $targetuserid);
         if ($contriblist) {
@@ -319,6 +319,10 @@ function portafoliomauritool_export_build_bulk_zip(
     require_once($CFG->libdir . '/filestorage/zip_archive.php');
 
     $context = context_module::instance($cm->id);
+    if ($groupid && groups_get_activity_groupmode($cm, $course) == SEPARATEGROUPS &&
+        !has_capability('moodle/site:accessallgroups', $context) && !groups_is_member($groupid, $USER->id)) {
+        throw new moodle_exception('notingroup');
+    }
     $students = get_users_by_capability(
         $context,
         'mod/portafoliomauri:submitportfolio',
@@ -331,6 +335,9 @@ function portafoliomauritool_export_build_bulk_zip(
         false,
         true
     );
+    $students = array_filter($students, function($student) use ($cm, $course, $context) {
+        return portafoliomauri_can_access_user($cm, $course, $context, (int)$student->id);
+    });
 
     $workdir = make_temp_directory('mod_portafoliomauri/zipportafoliomauri');
     $filename = "bulk-{$course->id}-{$portafoliomauri->id}-g{$groupid}-{$USER->id}.zip";

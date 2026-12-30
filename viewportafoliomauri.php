@@ -141,36 +141,20 @@ foreach ($chapters as $ch) {
     $last = $ch->id;
 }
 
-$chnavigation = '';
-if ($previd) {
-    $chnavigation .= '<a title="' . get_string('navprev', 'portafoliomauri') . '" href="viewportafoliomauri.php?id=' . $cm->id .
-        '&amp;chapterid=' . $previd . '">
-        <img src="' . $OUTPUT->image_url('nav_prev', 'mod_portafoliomauri') . '" class="bigicon" alt="' .
-        get_string('navprev', 'portafoliomauri') . '"/></a>';
-} else {
-    $chnavigation .= '<img src="' . $OUTPUT->image_url('nav_prev_dis', 'mod_portafoliomauri') . '" class="bigicon" alt="" />';
-}
-if ($nextid) {
-    $chnavigation .= '<a title="' . get_string('navnext', 'portafoliomauri') . '" href="viewportafoliomauri.php?id=' . $cm->id .
-        '&amp;chapterid=' . $nextid . '">
-        <img src="' . $OUTPUT->image_url('nav_next', 'mod_portafoliomauri') . '" class="bigicon" alt="' .
-        get_string('navnext', 'portafoliomauri') . '" /></a>';
-} else {
-    $sec = '';
+$prevurl = $previd ? new moodle_url('/mod/portafoliomauri/viewportafoliomauri.php', array('id' => $cm->id, 'chapterid' => $previd)) : null;
+$nexturl = $nextid ? new moodle_url('/mod/portafoliomauri/viewportafoliomauri.php', array('id' => $cm->id, 'chapterid' => $nextid)) : null;
+$sec = '';
+if (!$nextid) {
     if ($section = $DB->get_record('course_sections', array('id' => $cm->section))) {
         $sec = $section->section;
     }
-    if ($course->id == $SITE->id) {
-        $returnurl = "$CFG->wwwroot/";
-    } else {
-        $returnurl = "$CFG->wwwroot/course/view.php?id=$course->id#section-$sec";
-    }
-    $chnavigation .= '<a title="' . get_string('navexit', 'portafoliomauri') . '" href="' . $returnurl . '">
-    <img src="' . $OUTPUT->image_url('nav_exit', 'mod_portafoliomauri') . '" class="bigicon" alt="' .
-        get_string('navexit', 'portafoliomauri') . '" /></a>';
-
     $completion = new completion_info($course);
     $completion->set_module_viewed($cm);
+}
+if ($course->id == $SITE->id) {
+    $returnurl = new moodle_url('/');
+} else {
+    $returnurl = new moodle_url('/course/view.php', array('id' => $course->id), 'section-' . $sec);
 }
 
 // Add extra links.
@@ -202,62 +186,56 @@ $extralinks = html_writer::div($extralinks, 'mod_portafoliomauri-extralinks');
 echo $OUTPUT->header();
 echo $OUTPUT->heading(format_string($portafoliomauri->name));
 
-echo '<div class="navtop">' . $chnavigation . '</div>';
+echo portafoliomauri_render_chapter_nav($prevurl, $nexturl, $returnurl, 'navtop');
 echo $extralinks;
 
 echo $OUTPUT->box_start('generalbox portafoliomauri_content');
 if (!$portafoliomauri->customtitles) {
-    $hidden = $chapter->hidden ? 'dimmed_text' : '';
-    if (!$chapter->subchapter) {
-        $currtitle = portafoliomauri_get_chapter_title($chapter->id, $chapters, $portafoliomauri, $context);
-        echo '<p class="portafoliomauri_chapter_title ' . $hidden . '">' . $currtitle . '</p>';
-    } else {
-        $currtitle = portafoliomauri_get_chapter_title((int)$chapters[$chapter->id]->parent, $chapters, $portafoliomauri, $context);
-        $currsubtitle = portafoliomauri_get_chapter_title($chapter->id, $chapters, $portafoliomauri, $context);
-        echo '<p class="portafoliomauri_chapter_title ' . $hidden . '">' . $currtitle . '<br />' . $currsubtitle . '</p>';
-    }
+    echo portafoliomauri_render_chapter_header($chapter, $chapters, $portafoliomauri, $context);
 }
 
 $contriblist = portafoliomauri_get_user_contributions($chapter->id, $chapter->portafoliomauriid, $USER->id, $showshared);
 $chaptertext = file_rewrite_pluginfile_urls($chapter->content, 'pluginfile.php', $context->id, 'mod_portafoliomauri', 'chapter', $chapter->id);
-echo format_text($chaptertext, $chapter->contentformat, array('noclean' => true, 'context' => $context));
+echo format_text($chaptertext, $chapter->contentformat, array('noclean' => empty($chapter->userid), 'context' => $context));
 
 if ($allowedit) {
-    $editurl = new moodle_url('/mod/portafoliomauri/edit.php', array('cmid' => $cm->id, 'id' => $chapter->id));
-    $addchapurl = new moodle_url('/mod/portafoliomauri/edit.php', array('cmid' => $cm->id, 'pagenum' => $chapter->pagenum, 'subchapter' => 0));
-    $addsuburl = new moodle_url('/mod/portafoliomauri/edit.php', array('cmid' => $cm->id, 'pagenum' => $chapter->pagenum, 'subchapter' => 1));
-    $toggleurl = new moodle_url('/mod/portafoliomauri/show.php', array('id' => $cm->id, 'chapterid' => $chapter->id, 'sesskey' => sesskey()));
-    $deleteurl = new moodle_url('/mod/portafoliomauri/delete.php', array('id' => $cm->id, 'chapterid' => $chapter->id, 'sesskey' => sesskey()));
-
-    echo html_writer::start_div('portafoliomauri-teacher-toolbar');
-    echo html_writer::link(
-        $editurl,
-        $OUTPUT->pix_icon('t/edit', '', 'moodle', array('class' => 'icon')) . ' ' . get_string('editchapter', 'mod_portafoliomauri'),
-        array('class' => 'btn btn-primary btn-sm')
-    );
-    echo html_writer::link(
-        $addchapurl,
-        $OUTPUT->pix_icon('t/add', '', 'moodle', array('class' => 'icon')) . ' ' . get_string('addchapter', 'mod_portafoliomauri'),
-        array('class' => 'btn btn-outline-secondary btn-sm')
-    );
-    echo html_writer::link(
-        $addsuburl,
-        $OUTPUT->pix_icon('t/add', '', 'moodle', array('class' => 'icon')) . ' ' . get_string('addsubchapter', 'mod_portafoliomauri'),
-        array('class' => 'btn btn-outline-secondary btn-sm')
-    );
     $toggleicon = $chapter->hidden ? 't/show' : 't/hide';
     $togglelabel = $chapter->hidden ? get_string('showchapter', 'mod_portafoliomauri') : get_string('hidechapter', 'mod_portafoliomauri');
-    echo html_writer::link(
-        $toggleurl,
-        $OUTPUT->pix_icon($toggleicon, '', 'moodle', array('class' => 'icon')) . ' ' . $togglelabel,
-        array('class' => 'btn btn-outline-secondary btn-sm')
+    $toolbardata = array(
+        'buttons' => array(
+            array(
+                'url' => (new moodle_url('/mod/portafoliomauri/edit.php', array('cmid' => $cm->id, 'id' => $chapter->id)))->out(false),
+                'iconhtml' => $OUTPUT->pix_icon('t/edit', '', 'moodle', array('class' => 'icon')),
+                'label' => get_string('editchapter', 'mod_portafoliomauri'),
+                'btnclass' => 'btn-primary',
+            ),
+            array(
+                'url' => (new moodle_url('/mod/portafoliomauri/edit.php', array('cmid' => $cm->id, 'pagenum' => $chapter->pagenum, 'subchapter' => 0)))->out(false),
+                'iconhtml' => $OUTPUT->pix_icon('t/add', '', 'moodle', array('class' => 'icon')),
+                'label' => get_string('addchapter', 'mod_portafoliomauri'),
+                'btnclass' => 'btn-outline-secondary',
+            ),
+            array(
+                'url' => (new moodle_url('/mod/portafoliomauri/edit.php', array('cmid' => $cm->id, 'pagenum' => $chapter->pagenum, 'subchapter' => 1)))->out(false),
+                'iconhtml' => $OUTPUT->pix_icon('t/add', '', 'moodle', array('class' => 'icon')),
+                'label' => get_string('addsubchapter', 'mod_portafoliomauri'),
+                'btnclass' => 'btn-outline-secondary',
+            ),
+            array(
+                'url' => (new moodle_url('/mod/portafoliomauri/show.php', array('id' => $cm->id, 'chapterid' => $chapter->id, 'sesskey' => sesskey())))->out(false),
+                'iconhtml' => $OUTPUT->pix_icon($toggleicon, '', 'moodle', array('class' => 'icon')),
+                'label' => $togglelabel,
+                'btnclass' => 'btn-outline-secondary',
+            ),
+            array(
+                'url' => (new moodle_url('/mod/portafoliomauri/delete.php', array('id' => $cm->id, 'chapterid' => $chapter->id, 'sesskey' => sesskey())))->out(false),
+                'iconhtml' => $OUTPUT->pix_icon('t/delete', '', 'moodle', array('class' => 'icon')),
+                'label' => get_string('deletechapter', 'mod_portafoliomauri'),
+                'btnclass' => 'btn-outline-danger',
+            ),
+        ),
     );
-    echo html_writer::link(
-        $deleteurl,
-        $OUTPUT->pix_icon('t/delete', '', 'moodle', array('class' => 'icon')) . ' ' . get_string('deletechapter', 'mod_portafoliomauri'),
-        array('class' => 'btn btn-outline-danger btn-sm')
-    );
-    echo html_writer::end_div();
+    echo $OUTPUT->render_from_template('mod_portafoliomauri/teacher_toolbar', $toolbardata);
 }
 
 echo $OUTPUT->box_start('portafoliomauri_actions');
@@ -395,15 +373,13 @@ if ($contriblist) {
             $contrib->id
         );
         $cout .= html_writer::div(
-            format_text($contribtext, $contrib->contentformat, array('noclean' => true, 'context' => $context)),
+            format_text($contribtext, $contrib->contentformat, array('context' => $context)),
             'portafoliomauri-contrib-text'
         );
 
         $files = portafoliomauri_print_attachments($contrib, $cm, null, 'right');
         if ($files) {
-            $cout .= "<table border=\"0\" width=\"100%\" align=\"right\"><tr><td align=\"right\" nowrap=\"nowrap\">\n";
-            $cout .= $files;
-            $cout .= "</td></tr></table>\n<br />";
+            $cout .= html_writer::div($files, 'text-right text-end portafoliomauri-contrib-files');
         }
 
         if ($ismine) {
@@ -444,7 +420,6 @@ if ($contriblist) {
 }
 
 echo $OUTPUT->box_end();
-echo '<br />';
-echo '<div class="navbottom">' . $chnavigation . '</div>';
+echo portafoliomauri_render_chapter_nav($prevurl, $nexturl, $returnurl, 'navbottom');
 
 echo $OUTPUT->footer();

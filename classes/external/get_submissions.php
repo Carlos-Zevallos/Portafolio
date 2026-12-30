@@ -62,6 +62,12 @@ class get_submissions extends external_api {
         $context = \context_module::instance($cm->id);
         self::validate_context($context);
         require_capability('mod/portafoliomauri:viewportafoliomauris', $context);
+        require_capability('mod/portafoliomauri:gradeportafoliomauris', $context);
+
+        if ($params['groupid'] && groups_get_activity_groupmode($cm, $course) == SEPARATEGROUPS &&
+            !has_capability('moodle/site:accessallgroups', $context) && !groups_is_member($params['groupid'], $GLOBALS['USER']->id)) {
+            throw new \moodle_exception('notingroup');
+        }
 
         $namefields = \core_user\fields::for_name()->get_sql('u', false, '', '', false)->selects;
         $users = get_users_by_capability(
@@ -76,6 +82,9 @@ class get_submissions extends external_api {
             false,
             true
         );
+        $users = array_filter($users, function($user) use ($cm, $course, $context) {
+            return portafoliomauri_can_access_user($cm, $course, $context, (int)$user->id);
+        });
 
         $submissions = array();
         if (!empty($users)) {

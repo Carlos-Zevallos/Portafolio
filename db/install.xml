@@ -106,9 +106,9 @@
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Teacher user id"/>
         <FIELD NAME="accountemail" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Institutional email address"/>
-        <FIELD NAME="accountname" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="" SEQUENCE="false" COMMENT="Display name or label"/>
+        <FIELD NAME="accountname" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Display name or label"/>
         <FIELD NAME="provider" TYPE="char" LENGTH="50" NOTNULL="true" DEFAULT="institutional" SEQUENCE="false" COMMENT="Cloud or portfolio provider key"/>
-        <FIELD NAME="institution" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="" SEQUENCE="false" COMMENT="Institution name"/>
+        <FIELD NAME="institution" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Institution name"/>
         <FIELD NAME="isdefault" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Whether this is the default institutional account"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>

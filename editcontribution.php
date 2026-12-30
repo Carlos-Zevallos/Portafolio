@@ -71,7 +71,7 @@ if ($chapter->hidden) {
 
 portafoliomauri_add_fake_block($chapters, $chapter, $portafoliomauri, $cm, 0, 0);
 
-$editoroptions = array('noclean' => true, 'subdirs' => true, 'maxfiles' => -1, 'maxbytes' => 0, 'context' => $context);
+$editoroptions = array('noclean' => false, 'subdirs' => true, 'maxfiles' => -1, 'maxbytes' => 0, 'context' => $context);
 $attachmentoptions = array('subdirs' => false, 'maxfiles' => $maxfiles, 'maxbytes' => $maxbytes);
 
 $contribution = null;
@@ -282,19 +282,11 @@ echo $OUTPUT->heading(format_string($portafoliomauri->name));
 
 echo $OUTPUT->box_start('generalbox portafoliomauri_content');
 if (!$portafoliomauri->customtitles) {
-    $hidden = $chapter->hidden ? 'dimmed_text' : '';
-    if (!$chapter->subchapter) {
-        $currtitle = portafoliomauri_get_chapter_title($chapter->id, $chapters, $portafoliomauri, $context);
-        echo '<p class="portafoliomauri_chapter_title ' . $hidden . '">' . $currtitle . '</p>';
-    } else {
-        $currtitle = portafoliomauri_get_chapter_title((int)$chapters[$chapter->id]->parent, $chapters, $portafoliomauri, $context);
-        $currsubtitle = portafoliomauri_get_chapter_title($chapter->id, $chapters, $portafoliomauri, $context);
-        echo '<p class="portafoliomauri_chapter_title ' . $hidden . '">' . $currtitle . '<br />' . $currsubtitle . '</p>';
-    }
+    echo portafoliomauri_render_chapter_header($chapter, $chapters, $portafoliomauri, $context);
 }
 
 $chaptertext = file_rewrite_pluginfile_urls($chapter->content, 'pluginfile.php', $context->id, 'mod_portafoliomauri', 'chapter', $chapter->id);
-echo format_text($chaptertext, $chapter->contentformat, array('noclean' => true, 'context' => $context));
+echo format_text($chaptertext, $chapter->contentformat, array('noclean' => empty($chapter->userid), 'context' => $context));
 echo '<br />';
 echo $OUTPUT->box_end();
 $mform->display();
